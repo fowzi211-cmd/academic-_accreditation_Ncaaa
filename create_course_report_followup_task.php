@@ -514,6 +514,7 @@ $users = getUserOptions($conn);
         <h2>Task Details</h2>
 
         <form method="POST">
+            <?php echo csrfField(); ?>
 
             <div class="form-section">
                 <h3>Task Information</h3>

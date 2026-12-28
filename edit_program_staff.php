@@ -251,6 +251,7 @@ $roleOptions = ["Program Leader", "Quality Coordinator", "Course Coordinator", "
 
     <div class="panel">
         <form method="POST" action="edit_program_staff.php?id=<?php echo safeText($id); ?>">
+            <?php echo csrfField(); ?>
 
             <div class="form-section">
                 <h2>Basic Staff Information</h2>

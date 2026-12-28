@@ -169,6 +169,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     <div class="panel">
 
         <form method="POST" action="create_user.php" class="user-form">
+            <?php echo csrfField(); ?>
 
             <div class="form-section">
                 <h2>User Identity</h2>

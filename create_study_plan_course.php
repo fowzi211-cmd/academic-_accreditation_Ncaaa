@@ -457,6 +457,7 @@ $activityOptions = [
 
     <div class="panel">
         <form method="POST" action="create_study_plan_course.php?study_plan_id=<?php echo safeText($study_plan_id); ?>">
+            <?php echo csrfField(); ?>
 
             <h2>Basic Course Data</h2>
 

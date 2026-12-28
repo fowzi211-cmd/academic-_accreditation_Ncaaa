@@ -367,6 +367,7 @@ $old = $_POST;
     <div class="panel">
 
         <form method="POST" action="create_task.php" class="task-form">
+            <?php echo csrfField(); ?>
 
             <div class="form-section">
                 <h2>Task Information</h2>

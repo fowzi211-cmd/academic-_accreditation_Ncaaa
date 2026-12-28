@@ -222,6 +222,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     <div class="panel">
 
         <form method="POST" action="edit_user.php?id=<?php echo htmlspecialchars($id); ?>" class="user-form">
+            <?php echo csrfField(); ?>
 
             <div class="form-section">
                 <h2>User Identity</h2>

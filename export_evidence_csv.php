@@ -70,17 +70,16 @@ if ($filter_responsible_person !== "") {
 }
 
 if ($filter_search !== "") {
-    $sql .= " AND (
-        e.title LIKE :search
-        OR e.notes LIKE :search
-        OR e.evidence_type LIKE :search
-        OR e.responsible_person LIKE :search
-        OR ss.substandard_code LIKE :search
-        OR ss.substandard_text LIKE :search
-        OR s.standard_code LIKE :search
-        OR s.standard_title LIKE :search
-    )";
-    $params[":search"] = "%" . $filter_search . "%";
+    $sql .= " AND " . \QualitySystem\Support\SearchFilter::condition([
+        "e.title",
+        "e.notes",
+        "e.evidence_type",
+        "e.responsible_person",
+        "ss.substandard_code",
+        "ss.substandard_text",
+        "s.standard_code",
+        "s.standard_title",
+    ], $filter_search, $params);
 }
 
 $sql .= "

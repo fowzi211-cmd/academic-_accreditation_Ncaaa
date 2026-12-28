@@ -77,19 +77,18 @@ $params = [
 ];
 
 if ($filter_search !== "") {
-    $whereSql .= " AND (
-        course_code_ar LIKE :search
-        OR course_name_ar LIKE :search
-        OR course_code_en LIKE :search
-        OR course_name_en LIKE :search
-        OR course_description LIKE :search
-        OR responsible_department LIKE :search
-        OR prerequisite_1_name LIKE :search
-        OR prerequisite_2_name LIKE :search
-        OR prerequisite_1_code LIKE :search
-        OR prerequisite_2_code LIKE :search
-    )";
-    $params[":search"] = "%" . $filter_search . "%";
+    $whereSql .= " AND " . \QualitySystem\Support\SearchFilter::condition([
+        "course_code_ar",
+        "course_name_ar",
+        "course_code_en",
+        "course_name_en",
+        "course_description",
+        "responsible_department",
+        "prerequisite_1_name",
+        "prerequisite_2_name",
+        "prerequisite_1_code",
+        "prerequisite_2_code",
+    ], $filter_search, $params);
 }
 
 if ($filter_semester_no !== "") {

@@ -199,6 +199,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     <div class="panel">
 
         <form method="POST" action="create_version.php" class="version-form">
+            <?php echo csrfField(); ?>
 
             <div class="form-section">
                 <h2>Version Information</h2>

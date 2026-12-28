@@ -11,12 +11,12 @@ final class LoginSecurityTest extends TestCase
     private string $identity;
     protected function setUp(): void
     {
-        $c=require 'C:\\quality_system_config\\database.php';
-        $this->pdo=new PDO("mysql:host={$c['host']};port={$c['port']};dbname={$c['name']};charset=utf8mb4",$c['user'],$c['password'],[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION]);
+        $this->pdo=TestDatabase::connect();
         $this->identity='phpunit-' . bin2hex(random_bytes(8)) . '@invalid.test';
     }
     protected function tearDown(): void
     {
+        if(!isset($this->pdo))return;
         $hash=\QualitySystem\Security\AuditLogger::hash($this->identity); $s=$this->pdo->prepare('DELETE FROM login_attempts WHERE identity_hash=:hash'); $s->execute([':hash'=>$hash]);
     }
     #[Group('database')]

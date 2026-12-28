@@ -18,11 +18,12 @@ $fileBackupFile = "";
 // ===============================
 // Settings
 // ===============================
-$databaseConfig = require 'C:\\quality_system_config\\database.php';
+$databaseConfig = \QualitySystem\Support\DatabaseConfig::load();
 $dbName = $databaseConfig['name'];
 $dbUser = $databaseConfig['user'];
 $dbPass = $databaseConfig['password'];
 $dbHost = $databaseConfig['host'];
+$dbPort = $databaseConfig['port'];
 
 $projectDir = __DIR__;
 $backupDir = ensureStorageDirectory('backups');
@@ -92,7 +93,7 @@ function shouldExcludePath($filePath, $projectDir, $excludeFolders, $excludeExte
     return false;
 }
 
-function runDatabaseBackup($dbHost, $dbUser, $dbPass, $dbName, $mysqldumpPath, $backupDir, &$error) {
+function runDatabaseBackup($dbHost, $dbPort, $dbUser, $dbPass, $dbName, $mysqldumpPath, $backupDir, &$error) {
     if (!file_exists($mysqldumpPath)) {
         $error = "mysqldump.exe was not found at: " . $mysqldumpPath;
         return "";
@@ -103,6 +104,7 @@ function runDatabaseBackup($dbHost, $dbUser, $dbPass, $dbName, $mysqldumpPath, $
 
     $command = '"' . $mysqldumpPath . '"'
         . " --host=" . escapeshellarg($dbHost)
+        . " --port=" . (int)$dbPort
         . " --user=" . escapeshellarg($dbUser);
 
     $command .= " --databases " . escapeshellarg($dbName)
@@ -210,6 +212,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["run_backup_all"])) {
 
         $dbBackupFile = runDatabaseBackup(
             $dbHost,
+            $dbPort,
             $dbUser,
             $dbPass,
             $dbName,
@@ -421,6 +424,7 @@ if (is_dir($backupDir)) {
         <br>
 
         <form method="POST">
+            <?php echo csrfField(); ?>
             <button type="submit"
                     name="run_backup_all"
                     class="btn"

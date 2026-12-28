@@ -202,6 +202,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     <div class="panel">
 
         <form method="POST" action="edit_semester_report.php?id=<?php echo htmlspecialchars($id); ?>" class="semester-report-form">
+            <?php echo csrfField(); ?>
 
             <div class="form-section">
                 <h2>Report Identity</h2>

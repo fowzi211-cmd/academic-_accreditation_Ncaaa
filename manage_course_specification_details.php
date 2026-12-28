@@ -114,6 +114,7 @@ function deleteButton($table, $rowId, $spec_id) {
     <form method="POST"
           action="manage_course_specification_details.php?id=<?php echo safeText($spec_id); ?>"
           onsubmit="return confirm('Are you sure you want to delete this row?');">
+        <?php echo csrfField(); ?>
         <input type="hidden" name="action" value="delete_row">
         <input type="hidden" name="table_name" value="<?php echo safeText($table); ?>">
         <input type="hidden" name="row_id" value="<?php echo safeText($rowId); ?>">
@@ -578,6 +579,7 @@ $contactHourRows = loadRows($conn, "course_specification_contact_hours", $spec_i
         <h2>B. Course Learning Outcomes, Teaching Strategies and Assessment Methods</h2>
 
         <form method="POST" action="manage_course_specification_details.php?id=<?php echo safeText($spec_id); ?>">
+            <?php echo csrfField(); ?>
             <input type="hidden" name="action" value="add_clo">
 
             <div class="form-grid">
@@ -657,6 +659,7 @@ $contactHourRows = loadRows($conn, "course_specification_contact_hours", $spec_i
         <h2>C. Course Content</h2>
 
         <form method="POST" action="manage_course_specification_details.php?id=<?php echo safeText($spec_id); ?>">
+            <?php echo csrfField(); ?>
             <input type="hidden" name="action" value="add_topic">
 
             <div class="form-grid">
@@ -715,6 +718,7 @@ $contactHourRows = loadRows($conn, "course_specification_contact_hours", $spec_i
         <h2>D. Students Assessment Activities</h2>
 
         <form method="POST" action="manage_course_specification_details.php?id=<?php echo safeText($spec_id); ?>">
+            <?php echo csrfField(); ?>
             <input type="hidden" name="action" value="add_assessment">
 
             <div class="form-grid">
@@ -782,6 +786,7 @@ $contactHourRows = loadRows($conn, "course_specification_contact_hours", $spec_i
         <h2>E. Learning Resources</h2>
 
         <form method="POST" action="manage_course_specification_details.php?id=<?php echo safeText($spec_id); ?>">
+            <?php echo csrfField(); ?>
             <input type="hidden" name="action" value="add_resource">
 
             <div class="form-grid">
@@ -839,6 +844,7 @@ $contactHourRows = loadRows($conn, "course_specification_contact_hours", $spec_i
         <h2>Facilities and Equipment</h2>
 
         <form method="POST" action="manage_course_specification_details.php?id=<?php echo safeText($spec_id); ?>">
+            <?php echo csrfField(); ?>
             <input type="hidden" name="action" value="add_facility">
 
             <div class="form-grid">
@@ -890,6 +896,7 @@ $contactHourRows = loadRows($conn, "course_specification_contact_hours", $spec_i
         <h2>F. Assessment of Course Quality</h2>
 
         <form method="POST" action="manage_course_specification_details.php?id=<?php echo safeText($spec_id); ?>">
+            <?php echo csrfField(); ?>
             <input type="hidden" name="action" value="add_quality">
 
             <div class="form-grid">
@@ -950,6 +957,7 @@ $contactHourRows = loadRows($conn, "course_specification_contact_hours", $spec_i
         <h2>Teaching Mode</h2>
 
         <form method="POST" action="manage_course_specification_details.php?id=<?php echo safeText($spec_id); ?>">
+            <?php echo csrfField(); ?>
             <input type="hidden" name="action" value="add_teaching_mode">
 
             <div class="form-grid">
@@ -1010,6 +1018,7 @@ $contactHourRows = loadRows($conn, "course_specification_contact_hours", $spec_i
         <h2>Contact Hours</h2>
 
         <form method="POST" action="manage_course_specification_details.php?id=<?php echo safeText($spec_id); ?>">
+            <?php echo csrfField(); ?>
             <input type="hidden" name="action" value="add_contact_hour">
 
             <div class="form-grid">

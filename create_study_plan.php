@@ -193,6 +193,7 @@ $statusOptions = ["Draft", "Under Review", "Approved", "Archived"];
 
     <div class="panel">
         <form method="POST" action="create_study_plan.php">
+            <?php echo csrfField(); ?>
 
             <h2>Study Plan Identity</h2>
 

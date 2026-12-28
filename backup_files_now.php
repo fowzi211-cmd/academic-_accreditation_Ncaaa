@@ -309,6 +309,7 @@ if (is_dir($backupDir)) {
         <br>
 
         <form method="POST">
+            <?php echo csrfField(); ?>
             <button type="submit"
                     name="run_file_backup"
                     class="btn"

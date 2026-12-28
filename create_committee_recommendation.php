@@ -301,6 +301,7 @@ $statusOptions = ["Open", "In Progress", "Completed", "Closed", "Cancelled"];
 
     <div class="panel">
         <form method="POST" action="create_committee_recommendation.php?meeting_id=<?php echo safeText($meeting_id); ?>">
+            <?php echo csrfField(); ?>
 
             <h2>Recommendation Details</h2>
 

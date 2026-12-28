@@ -21,6 +21,12 @@ Plain PHP/MySQL quality management application, including course specifications 
 5. Review `README.txt` and `docs/MIGRATION_RECOVERY.md` for the existing installation and migration procedure. Do not run migrations or restore scripts against a database without reviewing them.
 6. For local development, run `php -S localhost:8000 -t . router.php` and open http://localhost:8000/login.php. Some operations retain Windows installation paths; see the deployment documentation.
 
+## Tests
+
+Run `composer test`. Tests that need a database are skipped unless `TEST_DB_NAME`, `TEST_DB_USER`, and `TEST_DB_PASSWORD` are set (`TEST_DB_HOST` and `TEST_DB_PORT` default to `127.0.0.1` and `3306`). They insert and delete rows, so the database name must end in `_test`, and they never read `C:\quality_system_config`. Restore the schema and the `schema_migrations` rows into that database first; `DatabasePrivilegesTest` expects an account limited to `SELECT, INSERT, UPDATE, DELETE`.
+
+`composer http-test` is different: it is a deployment check that creates two temporary users in the installed database and removes them afterwards.
+
 ## Publication safeguards
 
 This is a fresh source snapshot. Existing Git history, installed dependencies, backups, runtime uploads, local configuration, and database dumps are excluded. Backup-related PHP pages and BAT scripts are source code, not backup data.

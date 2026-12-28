@@ -663,6 +663,7 @@ foreach ($exitPoints as $row) {
             <h2><?php echo $trackForm["track_id"] !== "" ? "Edit Track / Pathway" : "Add Track / Pathway"; ?></h2>
 
             <form method="POST" action="manage_program_specification_tracks_exit_points.php?id=<?php echo safeText($spec_id); ?>">
+                <?php echo csrfField(); ?>
                 <input type="hidden" name="form_type" value="track">
                 <input type="hidden" name="track_id" value="<?php echo safeText($trackForm["track_id"]); ?>">
 
@@ -702,6 +703,7 @@ foreach ($exitPoints as $row) {
             <h2><?php echo $exitForm["exit_id"] !== "" ? "Edit Exit Point" : "Add Exit Point"; ?></h2>
 
             <form method="POST" action="manage_program_specification_tracks_exit_points.php?id=<?php echo safeText($spec_id); ?>">
+                <?php echo csrfField(); ?>
                 <input type="hidden" name="form_type" value="exit">
                 <input type="hidden" name="exit_id" value="<?php echo safeText($exitForm["exit_id"]); ?>">
 

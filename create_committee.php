@@ -297,6 +297,7 @@ $typeOptions = [
 
     <div class="panel">
         <form method="POST" action="create_committee.php">
+            <?php echo csrfField(); ?>
 
             <div class="form-section">
                 <h2>Committee Identity</h2>

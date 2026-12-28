@@ -287,6 +287,7 @@ $statusOptions = ["Draft", "Scheduled", "Completed", "Cancelled"];
 
     <div class="panel">
         <form method="POST" action="create_committee_meeting.php?committee_id=<?php echo safeText($committee_id); ?>">
+            <?php echo csrfField(); ?>
 
             <div class="form-section">
                 <h2>Meeting Information</h2>

@@ -151,6 +151,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     <div class="panel">
 
         <form method="POST" action="edit_standard.php?id=<?php echo htmlspecialchars($id); ?>" class="standard-form">
+            <?php echo csrfField(); ?>
 
             <div class="form-section">
                 <h2>Standard Information</h2>

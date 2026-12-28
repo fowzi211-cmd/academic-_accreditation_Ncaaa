@@ -195,31 +195,29 @@ if ($filter_overdue === "1") {
 }
 
 if ($filter_search !== "") {
-    $whereSql .= " AND (
-        t.task_title LIKE :search
-        OR t.task_description LIKE :search
-        OR t.notes LIKE :search
-        OR t.responsible_person LIKE :search
-        OR t.status LIKE :search
-        OR t.priority LIKE :search
-        OR e.title LIKE :search
-        OR ss.substandard_code LIKE :search
-        OR ss.substandard_text LIKE :search
-        OR s.standard_code LIKE :search
-        OR s.standard_title LIKE :search
-    ";
+    $searchColumns = [
+        "t.task_title",
+        "t.task_description",
+        "t.notes",
+        "t.responsible_person",
+        "t.status",
+        "t.priority",
+        "e.title",
+        "ss.substandard_code",
+        "ss.substandard_text",
+        "s.standard_code",
+        "s.standard_title",
+    ];
 
     if ($hasRelatedModule) {
-        $whereSql .= " OR t.related_module LIKE :search";
+        $searchColumns[] = "t.related_module";
     }
 
     if ($hasRelatedRecordId) {
-        $whereSql .= " OR t.related_record_id LIKE :search";
+        $searchColumns[] = "t.related_record_id";
     }
 
-    $whereSql .= " )";
-
-    $params[":search"] = "%" . $filter_search . "%";
+    $whereSql .= " AND " . \QualitySystem\Support\SearchFilter::condition($searchColumns, $filter_search, $params);
 }
 
 // ===============================

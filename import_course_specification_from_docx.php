@@ -1346,6 +1346,7 @@ $uploadedFiles = $filesStmt->fetchAll(PDO::FETCH_ASSOC);
         <h2>Select DOCX File to Import</h2>
 
         <form method="POST" action="import_course_specification_from_docx.php?program_specification_id=<?php echo safeText($program_specification_id); ?>">
+            <?php echo csrfField(); ?>
             <label>Uploaded DOCX Course Specification File</label>
 
             <select name="file_id" required>

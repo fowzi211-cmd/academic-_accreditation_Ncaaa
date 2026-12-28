@@ -444,6 +444,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && $error !== "") {
     <div class="panel">
 
         <form method="POST" action="edit_task.php?id=<?php echo safeText($id); ?>" class="task-form">
+            <?php echo csrfField(); ?>
 
             <div class="form-section">
                 <h2>Task Information</h2>

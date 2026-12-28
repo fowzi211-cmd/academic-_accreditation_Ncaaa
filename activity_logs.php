@@ -53,14 +53,13 @@ if ($filter_module !== "") {
 }
 
 if ($filter_search !== "") {
-    $whereSql .= " AND (
-        description LIKE :search
-        OR user_name LIKE :search
-        OR user_role LIKE :search
-        OR action_type LIKE :search
-        OR module_name LIKE :search
-    )";
-    $params[":search"] = "%" . $filter_search . "%";
+    $whereSql .= " AND " . \QualitySystem\Support\SearchFilter::condition([
+        "description",
+        "user_name",
+        "user_role",
+        "action_type",
+        "module_name",
+    ], $filter_search, $params);
 }
 
 // ===============================

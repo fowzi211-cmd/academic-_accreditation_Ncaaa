@@ -277,6 +277,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["upload_staff"])) {
         <h2>Upload CSV File</h2>
 
         <form method="POST" enctype="multipart/form-data">
+            <?php echo csrfField(); ?>
             <label>Select CSV File</label>
             <input type="file" name="staff_file" accept=".csv" required>
 

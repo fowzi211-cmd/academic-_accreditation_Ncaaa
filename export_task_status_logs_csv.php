@@ -41,17 +41,18 @@ if ($filter_source !== "") {
 }
 
 if ($filter_search !== "") {
-    $whereSql .= " AND (
-        t.task_title LIKE :search
-        OR t.task_description LIKE :search
-        OR t.responsible_person LIKE :search
-        OR l.old_status LIKE :search
-        OR l.new_status LIKE :search
-        OR l.changed_by LIKE :search
-        OR l.change_source LIKE :search
-        OR l.change_comment LIKE :search
-    )";
-    $params[":search"] = "%" . $filter_search . "%";
+    $searchColumns = [
+        "t.task_title",
+        "t.task_description",
+        "t.responsible_person",
+        "l.old_status",
+        "l.new_status",
+        "l.changed_by",
+        "l.change_source",
+        "l.change_comment",
+    ];
+
+    $whereSql .= " AND " . \QualitySystem\Support\SearchFilter::condition($searchColumns, $filter_search, $params);
 }
 
 // ===============================

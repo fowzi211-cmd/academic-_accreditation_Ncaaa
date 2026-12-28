@@ -255,6 +255,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     <div class="panel">
 
         <form method="POST" action="create_ssr_section.php<?php echo $selected_standard_id !== "" ? '?standard_id=' . htmlspecialchars($selected_standard_id) : ''; ?>" class="ssr-form">
+            <?php echo csrfField(); ?>
 
             <div class="form-section">
                 <h2>Section Information</h2>

@@ -472,6 +472,7 @@ $areaOptions = [
             <h2><?php echo $form["row_id"] !== "" ? "Edit Evaluation Row" : "Add Evaluation Row"; ?></h2>
 
             <form method="POST" action="manage_program_specification_evaluation.php?id=<?php echo safeText($spec_id); ?>">
+                <?php echo csrfField(); ?>
 
                 <input type="hidden" name="row_id" value="<?php echo safeText($form["row_id"]); ?>">
 

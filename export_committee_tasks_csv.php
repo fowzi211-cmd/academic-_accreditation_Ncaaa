@@ -79,17 +79,16 @@ $whereSql = "
 $params = [];
 
 if ($filter_search !== "") {
-    $whereSql .= " AND (
-        t.task_title LIKE :search
-        OR t.task_description LIKE :search
-        OR t.notes LIKE :search
-        OR t.responsible_person LIKE :search
-        OR r.recommendation_text LIKE :search
-        OR r.followup_notes LIKE :search
-        OR c.committee_name LIKE :search
-        OR m.meeting_title LIKE :search
-    )";
-    $params[":search"] = "%" . $filter_search . "%";
+    $whereSql .= " AND " . \QualitySystem\Support\SearchFilter::condition([
+        "t.task_title",
+        "t.task_description",
+        "t.notes",
+        "t.responsible_person",
+        "r.recommendation_text",
+        "r.followup_notes",
+        "c.committee_name",
+        "m.meeting_title",
+    ], $filter_search, $params);
 }
 
 if ($filter_committee_id !== "") {

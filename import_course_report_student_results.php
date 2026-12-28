@@ -959,6 +959,7 @@ HP1001,Dr. Ahmed,2024003,Student Three,15,7,18,30,70</div>
         <h2>Upload CSV Results</h2>
 
         <form method="POST" enctype="multipart/form-data" action="import_course_report_student_results.php?id=<?php echo safeText($report_id); ?>">
+            <?php echo csrfField(); ?>
             <input type="hidden" name="action" value="import_csv">
 
             <label>CSV File</label>
@@ -979,6 +980,7 @@ HP1001,Dr. Ahmed,2024003,Student Three,15,7,18,30,70</div>
         <br>
 
         <form method="POST" action="import_course_report_student_results.php?id=<?php echo safeText($report_id); ?>" style="display:inline;">
+            <?php echo csrfField(); ?>
             <input type="hidden" name="action" value="refresh_grade_distribution">
             <button type="submit" class="btn">
                 Refresh Grade Distribution
@@ -986,6 +988,7 @@ HP1001,Dr. Ahmed,2024003,Student Three,15,7,18,30,70</div>
         </form>
 
         <form method="POST" action="import_course_report_student_results.php?id=<?php echo safeText($report_id); ?>" style="display:inline;" onsubmit="return confirm('Delete all imported student results and grade distribution for this report?');">
+            <?php echo csrfField(); ?>
             <input type="hidden" name="action" value="delete_student_results">
             <button type="submit" class="btn btn-delete">
                 Delete Imported Results

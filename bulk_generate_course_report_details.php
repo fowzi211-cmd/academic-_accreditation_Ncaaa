@@ -626,6 +626,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         <h2>Generation Options</h2>
 
         <form method="POST" action="bulk_generate_course_report_details.php?program_specification_id=<?php echo safeText($program_specification_id); ?>">
+            <?php echo csrfField(); ?>
 
             <div class="option-box">
                 <label>

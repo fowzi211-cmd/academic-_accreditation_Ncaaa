@@ -513,6 +513,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         <h2>Import Options</h2>
 
         <form method="POST" action="import_program_specification_from_study_plan.php?id=<?php echo safeText($spec_id); ?>">
+            <?php echo csrfField(); ?>
 
             <label>
                 <input type="checkbox" name="replace_existing" value="1">

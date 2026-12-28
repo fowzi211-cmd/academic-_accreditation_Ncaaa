@@ -1352,6 +1352,7 @@ foreach ($courseStatuses as $row) {
         <h2>Select DOCX Files to Import</h2>
 
         <form method="POST" action="bulk_import_course_specifications_from_docx.php?program_specification_id=<?php echo safeText($program_specification_id); ?>">
+            <?php echo csrfField(); ?>
 
             <div class="wide-table-wrapper">
                 <table class="wide-table">

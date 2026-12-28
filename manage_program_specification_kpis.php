@@ -515,6 +515,7 @@ $kpiTypeOptions = ["Main KPI", "Sub-KPI", "Other"];
             <h2><?php echo $form["kpi_id"] !== "" ? "Edit KPI" : "Add New KPI"; ?></h2>
 
             <form method="POST" action="manage_program_specification_kpis.php?id=<?php echo safeText($spec_id); ?>">
+                <?php echo csrfField(); ?>
 
                 <input type="hidden" name="kpi_id" value="<?php echo safeText($form["kpi_id"]); ?>">
 

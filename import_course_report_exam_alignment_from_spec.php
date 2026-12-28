@@ -180,6 +180,7 @@ if ($_SERVER["REQUEST_METHOD"] !== "POST") {
             </table>
 
             <form method="post">
+                <?php echo csrfField(); ?>
                 <input type="hidden" name="confirm_import" value="1">
 
                 <button type="submit" class="btn">

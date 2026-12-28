@@ -790,6 +790,7 @@ function getReportSemester($report) {
         <h2>Course Report Link Review</h2>
 
         <form method="POST" action="link_course_reports_to_specifications.php?program_specification_id=<?php echo safeText($program_specification_id); ?>">
+            <?php echo csrfField(); ?>
 
             <div class="actions">
                 <button type="submit"

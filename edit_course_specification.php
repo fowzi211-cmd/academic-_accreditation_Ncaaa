@@ -250,6 +250,7 @@ function selectedValue($currentValue, $optionValue) {
     <div class="panel">
 
         <form method="POST" action="edit_course_specification.php?id=<?php echo safeText($id); ?>" class="spec-form">
+            <?php echo csrfField(); ?>
 
             <div class="form-section">
                 <h2>Course Identity</h2>

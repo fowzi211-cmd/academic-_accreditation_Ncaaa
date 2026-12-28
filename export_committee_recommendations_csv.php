@@ -127,14 +127,13 @@ $whereSql = " WHERE 1 = 1 ";
 $params = [];
 
 if ($filter_search !== "") {
-    $whereSql .= " AND (
-        r.recommendation_text LIKE :search
-        OR r.followup_notes LIKE :search
-        OR c.committee_name LIKE :search
-        OR m.meeting_title LIKE :search
-        OR ps.full_name LIKE :search
-    )";
-    $params[":search"] = "%" . $filter_search . "%";
+    $whereSql .= " AND " . \QualitySystem\Support\SearchFilter::condition([
+        "r.recommendation_text",
+        "r.followup_notes",
+        "c.committee_name",
+        "m.meeting_title",
+        "ps.full_name",
+    ], $filter_search, $params);
 }
 
 if ($filter_committee_id !== "") {

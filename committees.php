@@ -71,16 +71,15 @@ $whereSql = " WHERE 1 = 1 ";
 $params = [];
 
 if ($filter_search !== "") {
-    $whereSql .= " AND (
-        c.committee_name LIKE :search
-        OR c.committee_type LIKE :search
-        OR c.formation_reference LIKE :search
-        OR c.mandate LIKE :search
-        OR c.notes LIKE :search
-        OR chair.full_name LIKE :search
-        OR secretary.full_name LIKE :search
-    )";
-    $params[":search"] = "%" . $filter_search . "%";
+    $whereSql .= " AND " . \QualitySystem\Support\SearchFilter::condition([
+        "c.committee_name",
+        "c.committee_type",
+        "c.formation_reference",
+        "c.mandate",
+        "c.notes",
+        "chair.full_name",
+        "secretary.full_name",
+    ], $filter_search, $params);
 }
 
 if ($filter_academic_year !== "") {

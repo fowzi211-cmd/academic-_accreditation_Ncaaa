@@ -1,16 +1,14 @@
 <?php
 
 require_once __DIR__ . '/schema_readiness.php';
+require_once __DIR__ . '/app/Support/DatabaseConfig.php';
 
-$localConfigFile = dirname(__DIR__) . DIRECTORY_SEPARATOR . 'quality_system_config' . DIRECTORY_SEPARATOR . 'database.php';
-$localConfig = is_file($localConfigFile) ? require $localConfigFile : [];
-
-$host = getenv('DB_HOST') ?: ($localConfig['host'] ?? 'localhost');
-$port = (int)(getenv('DB_PORT') ?: ($localConfig['port'] ?? 3306));
-$dbname = getenv('DB_NAME') ?: ($localConfig['name'] ?? 'quality_system');
-$username = getenv('DB_USER') ?: ($localConfig['user'] ?? '');
-$password = getenv('DB_PASSWORD');
-$password = $password !== false ? $password : ($localConfig['password'] ?? '');
+$databaseConfig = \QualitySystem\Support\DatabaseConfig::load();
+$host = $databaseConfig['host'];
+$port = $databaseConfig['port'];
+$dbname = $databaseConfig['name'];
+$username = $databaseConfig['user'];
+$password = $databaseConfig['password'];
 
 if ($username === '' || $password === '') {
     throw new RuntimeException('Database credentials are not configured. See .env.example.');

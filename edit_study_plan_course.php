@@ -427,6 +427,7 @@ function renderSelectOptions($options, $selectedValue) {
 
     <div class="panel">
         <form method="POST" action="edit_study_plan_course.php?id=<?php echo safeText($course_id); ?>">
+            <?php echo csrfField(); ?>
 
             <h2>Basic Course Data</h2>
 

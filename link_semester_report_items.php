@@ -518,6 +518,7 @@ function achievementClass($achievement) {
             <h2>Link Evidence</h2>
 
             <form method="POST" action="link_semester_report_items.php?id=<?php echo htmlspecialchars($report_id); ?>">
+                <?php echo csrfField(); ?>
                 <label>Select Evidence</label>
                 <select name="evidence_id">
                     <option value="">-- Select Evidence --</option>
@@ -547,6 +548,7 @@ function achievementClass($achievement) {
             <h2>Link Task</h2>
 
             <form method="POST" action="link_semester_report_items.php?id=<?php echo htmlspecialchars($report_id); ?>">
+                <?php echo csrfField(); ?>
                 <label>Select Task</label>
                 <select name="task_id">
                     <option value="">-- Select Task --</option>
@@ -577,6 +579,7 @@ function achievementClass($achievement) {
             <h2>Link Course Report</h2>
 
             <form method="POST" action="link_semester_report_items.php?id=<?php echo htmlspecialchars($report_id); ?>">
+                <?php echo csrfField(); ?>
                 <label>Select Course Report</label>
                 <select name="course_report_id">
                     <option value="">-- Select Course Report --</option>
@@ -608,6 +611,7 @@ function achievementClass($achievement) {
             <h2>Link KPI Result</h2>
 
             <form method="POST" action="link_semester_report_items.php?id=<?php echo htmlspecialchars($report_id); ?>">
+                <?php echo csrfField(); ?>
                 <label>Select KPI Result</label>
                 <select name="kpi_result_id">
                     <option value="">-- Select KPI Result --</option>
