@@ -95,17 +95,16 @@ $whereSql = " WHERE 1 = 1 ";
 $params = [];
 
 if ($filter_search !== "") {
-    $whereSql .= " AND (
-        sp.plan_title LIKE :search
-        OR sp.program_name LIKE :search
-        OR sp.department_name LIKE :search
-        OR sp.college_name LIKE :search
-        OR sp.institution_name LIKE :search
-        OR sp.plan_version LIKE :search
-        OR sp.academic_year LIKE :search
-        OR sp.notes LIKE :search
-    )";
-    $params[":search"] = "%" . $filter_search . "%";
+    $whereSql .= " AND " . \QualitySystem\Support\SearchFilter::condition([
+        "sp.plan_title",
+        "sp.program_name",
+        "sp.department_name",
+        "sp.college_name",
+        "sp.institution_name",
+        "sp.plan_version",
+        "sp.academic_year",
+        "sp.notes",
+    ], $filter_search, $params);
 }
 
 if ($filter_academic_year !== "") {

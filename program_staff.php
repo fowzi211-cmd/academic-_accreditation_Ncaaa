@@ -72,15 +72,14 @@ $whereSql = " WHERE 1 = 1 ";
 $params = [];
 
 if ($filter_search !== "") {
-    $whereSql .= " AND (
-        ps.full_name LIKE :search
-        OR ps.staff_code LIKE :search
-        OR ps.email LIKE :search
-        OR ps.specialty LIKE :search
-        OR ps.qualification LIKE :search
-        OR ps.role_in_program LIKE :search
-    )";
-    $params[":search"] = "%" . $filter_search . "%";
+    $whereSql .= " AND " . \QualitySystem\Support\SearchFilter::condition([
+        "ps.full_name",
+        "ps.staff_code",
+        "ps.email",
+        "ps.specialty",
+        "ps.qualification",
+        "ps.role_in_program",
+    ], $filter_search, $params);
 }
 
 if ($filter_status !== "") {

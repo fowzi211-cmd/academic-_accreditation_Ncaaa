@@ -58,21 +58,20 @@ if ($filter_prepared_by !== "") {
 }
 
 if ($filter_search !== "") {
-    $whereSql .= " AND (
-        report_title LIKE :search
-        OR prepared_by LIKE :search
-        OR program_strengths LIKE :search
-        OR program_weaknesses LIKE :search
-        OR improvement_actions LIKE :search
-        OR kpi_summary LIKE :search
-        OR course_report_summary LIKE :search
-        OR student_feedback_summary LIKE :search
-        OR teaching_learning_summary LIKE :search
-        OR assessment_summary LIKE :search
-        OR resources_summary LIKE :search
-        OR general_notes LIKE :search
-    )";
-    $params[":search"] = "%" . $filter_search . "%";
+    $whereSql .= " AND " . \QualitySystem\Support\SearchFilter::condition([
+        "report_title",
+        "prepared_by",
+        "program_strengths",
+        "program_weaknesses",
+        "improvement_actions",
+        "kpi_summary",
+        "course_report_summary",
+        "student_feedback_summary",
+        "teaching_learning_summary",
+        "assessment_summary",
+        "resources_summary",
+        "general_notes",
+    ], $filter_search, $params);
 }
 
 // ===============================
