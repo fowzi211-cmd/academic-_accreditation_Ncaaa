@@ -343,7 +343,7 @@ foreach ($clos as $clo) {
         <a href="program_specification_dashboard.php?id=<?php echo safeText($program_specification_id); ?>" class="btn btn-purple">
             Program Spec Dashboard
         </a>
-	<a href="export_course_specification_word.php?id=<?php echo safeText($spec["id"]); ?>" class="btn btn-purple">
+	<a href="export_course_specification_word.php?id=<?php echo safeText($courseSpec["id"]); ?>" class="btn btn-purple">
     Export Word
 </a>
     </div>
