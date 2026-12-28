@@ -13,13 +13,7 @@ final class SchemaReadinessTest extends TestCase
     #[Group('database')]
     public function testRequiredModuleTablesAndMigrationsExist(): void
     {
-        $config = require 'C:\\quality_system_config\\database.php';
-        $pdo = new PDO(
-            sprintf('mysql:host=%s;port=%d;dbname=%s;charset=utf8mb4', $config['host'], $config['port'], $config['name']),
-            $config['user'],
-            $config['password'],
-            [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]
-        );
+        $pdo = TestDatabase::connect();
 
         $requiredTables = [
             'committees', 'committee_meetings', 'committee_meeting_attendance', 'committee_members',

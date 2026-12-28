@@ -16,11 +16,12 @@ $backupFile = "";
 // ===============================
 // Backup settings
 // ===============================
-$databaseConfig = require 'C:\\quality_system_config\\database.php';
+$databaseConfig = \QualitySystem\Support\DatabaseConfig::load();
 $dbName = $databaseConfig['name'];
 $dbUser = $databaseConfig['user'];
 $dbPass = $databaseConfig['password'];
 $dbHost = $databaseConfig['host'];
+$dbPort = $databaseConfig['port'];
 
 $backupDir = ensureStorageDirectory('backups');
 
@@ -78,6 +79,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["run_backup"])) {
 
         $command = '"' . $mysqldump . '"'
             . " --host=" . escapeshellarg($dbHost)
+            . " --port=" . (int)$dbPort
             . " --user=" . escapeshellarg($dbUser);
 
         $command .= " --databases " . escapeshellarg($dbName)
@@ -281,6 +283,7 @@ function formatBytes($bytes) {
         <br>
 
         <form method="POST">
+            <?php echo csrfField(); ?>
             <button type="submit"
                     name="run_backup"
                     class="btn"

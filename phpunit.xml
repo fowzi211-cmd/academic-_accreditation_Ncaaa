@@ -12,5 +12,6 @@
     <php>
         <env name="QUALITY_STORAGE_ROOT" value="C:\quality_system_test_storage"/>
         <env name="APP_PRODUCTION" value="1"/>
+        <env name="APP_AUDIT_KEY" value="phpunit"/>
     </php>
 </phpunit>

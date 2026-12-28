@@ -23,10 +23,11 @@ final class MajorPagesSmokeTest extends TestCase
     #[DataProvider('majorPages')]
     public function testMajorPageRunsWithRestrictedAccount(string $file): void
     {
+        $environment = TestDatabase::environment();
         $project = dirname(__DIR__);
         $code = sprintf(<<<'PHP'
 chdir(%s);
-ini_set('session.save_path', 'C:/quality_system_storage/temp_exports');
+ini_set('session.save_path', sys_get_temp_dir());
 $_SERVER['SCRIPT_NAME'] = '/%s';
 $_SERVER['REQUEST_METHOD'] = 'GET';
 $_SERVER['REMOTE_ADDR'] = '127.0.0.1';
@@ -44,7 +45,7 @@ PHP,
         $process = proc_open([PHP_BINARY, '-d', 'display_errors=0', '-r', $code], [
             1 => ['pipe', 'w'],
             2 => ['pipe', 'w'],
-        ], $pipes, $project, getenv());
+        ], $pipes, $project, $environment);
 
         self::assertIsResource($process);
         $stdout = stream_get_contents($pipes[1]);

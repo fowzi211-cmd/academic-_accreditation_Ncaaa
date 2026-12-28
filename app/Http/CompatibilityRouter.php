@@ -3,6 +3,7 @@ declare(strict_types=1);
 namespace QualitySystem\Http;
 final class CompatibilityRouter
 {
+    private const ASSET_TYPES = ['css' => 'text/css; charset=UTF-8', 'js' => 'text/javascript; charset=UTF-8', 'png' => 'image/png', 'jpg' => 'image/jpeg', 'svg' => 'image/svg+xml', 'ico' => 'image/x-icon', 'woff2' => 'font/woff2'];
     public function __construct(private readonly string $projectRoot) {}
     public function dispatch(string $requestUri): void
     {
@@ -38,7 +39,14 @@ final class CompatibilityRouter
         $target = realpath($this->projectRoot . DIRECTORY_SEPARATOR . ltrim(str_replace('/', DIRECTORY_SEPARATOR, $path), DIRECTORY_SEPARATOR));
         $root = realpath($this->projectRoot);
         if ($target === false || $root === false || !str_starts_with(strtolower($target), strtolower($root . DIRECTORY_SEPARATOR))) { http_response_code(404); exit('Not found.'); }
-        if (is_file($target) && strtolower(pathinfo($target, PATHINFO_EXTENSION)) !== 'php') return;
+        $assetType = self::ASSET_TYPES[strtolower(pathinfo($target, PATHINFO_EXTENSION))] ?? null;
+        if ($assetType !== null && is_file($target) && str_starts_with(strtolower($target), strtolower($root . DIRECTORY_SEPARATOR . 'assets' . DIRECTORY_SEPARATOR))) {
+            header('Content-Type: ' . $assetType);
+            header('Content-Length: ' . filesize($target));
+            header('X-Content-Type-Options: nosniff');
+            readfile($target);
+            return;
+        }
         if (!is_file($target) || strtolower(pathinfo($target, PATHINFO_EXTENSION)) !== 'php') { http_response_code(404); exit('Not found.'); }
         $_SERVER['SCRIPT_FILENAME'] = $target;
         $_SERVER['SCRIPT_NAME'] = $path;
