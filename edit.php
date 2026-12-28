@@ -213,6 +213,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     <div class="panel">
 
         <form method="POST" action="edit.php?id=<?php echo htmlspecialchars($id); ?>" class="evidence-form">
+            <?php echo csrfField(); ?>
 
             <div class="form-section">
                 <h2>Basic Evidence Information</h2>

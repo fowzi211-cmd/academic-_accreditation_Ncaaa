@@ -554,6 +554,7 @@ $rankOptions = [
             <h2><?php echo $form["staffing_id"] !== "" ? "Edit Staffing Need" : "Add Staffing Need"; ?></h2>
 
             <form method="POST" action="manage_program_specification_staffing.php?id=<?php echo safeText($spec_id); ?>">
+                <?php echo csrfField(); ?>
 
                 <input type="hidden" name="staffing_id" value="<?php echo safeText($form["staffing_id"]); ?>">
 

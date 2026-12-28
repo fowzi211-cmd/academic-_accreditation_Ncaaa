@@ -344,6 +344,7 @@ $statusOptions = ["Pending", "In Progress", "Completed", "Cancelled"];
         <h2>Task Details</h2>
 
         <form method="POST" action="committee_recommendation_followup_task.php?id=<?php echo safeText($recommendation_id); ?>">
+            <?php echo csrfField(); ?>
 
             <label>Task Title <span style="color:red;">*</span></label>
             <input type="text" name="task_title" required value="<?php echo safeText($form["task_title"]); ?>">

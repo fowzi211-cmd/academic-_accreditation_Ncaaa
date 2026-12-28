@@ -329,6 +329,7 @@ $typeOptions = [
 
     <div class="panel">
         <form method="POST" action="edit_committee.php?id=<?php echo safeText($id); ?>">
+            <?php echo csrfField(); ?>
 
             <div class="form-section">
                 <h2>Committee Identity</h2>

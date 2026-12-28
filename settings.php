@@ -241,6 +241,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
     <div class="panel">
         <form method="POST" action="settings.php" class="settings-form">
+            <?php echo csrfField(); ?>
 
             <div class="form-section">
                 <h2>Institution and Program Identity</h2>

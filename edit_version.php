@@ -205,6 +205,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     <div class="panel">
 
         <form method="POST" action="edit_version.php?id=<?php echo htmlspecialchars($id); ?>" class="version-form">
+            <?php echo csrfField(); ?>
 
             <div class="form-section">
                 <h2>Version Information</h2>

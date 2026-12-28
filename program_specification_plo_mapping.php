@@ -514,6 +514,7 @@ foreach ($mappingRows as $row) {
         <?php else: ?>
 
             <form method="POST" action="program_specification_plo_mapping.php?id=<?php echo safeText($spec_id); ?>">
+                <?php echo csrfField(); ?>
 
                 <div class="wide-table-wrapper">
                     <table class="matrix-table">

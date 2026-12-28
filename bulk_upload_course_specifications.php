@@ -665,6 +665,7 @@ $coveragePercent = $totalProgramCourses > 0 ? round(($matchedProgramCourses / $t
 
         <form method="POST"
               <form method="POST" enctype="multipart/form-data" action="bulk_upload_course_specifications.php?program_specification_id=<?php echo safeText($program_specification_id); ?>">
+            <?php echo csrfField(); ?>
 
             <label>Select Course Specification Files</label>
             <input type="file" name="course_files[]" multiple accept=".doc,.docx,.pdf">

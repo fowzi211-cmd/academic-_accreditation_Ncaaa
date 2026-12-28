@@ -280,6 +280,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     <div class="panel">
 
         <form method="POST" action="edit_kpi_result.php?id=<?php echo htmlspecialchars($id); ?>" class="kpi-result-form">
+            <?php echo csrfField(); ?>
 
             <div class="form-section">
                 <h2>KPI and Academic Period</h2>

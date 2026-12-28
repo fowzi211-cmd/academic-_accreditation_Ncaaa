@@ -153,6 +153,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     <div class="panel">
 
         <form method="POST" action="create_substandard.php" class="substandard-form">
+            <?php echo csrfField(); ?>
 
             <div class="form-section">
                 <h2>Substandard Information</h2>

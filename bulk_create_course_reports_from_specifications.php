@@ -694,6 +694,7 @@ $statusOptions = [
     </form>
 
     <form method="POST" action="bulk_create_course_reports_from_specifications.php?program_specification_id=<?php echo safeText($program_specification_id); ?>">
+        <?php echo csrfField(); ?>
         <input type="hidden" name="academic_year" value="<?php echo safeText($academic_year); ?>">
         <input type="hidden" name="semester" value="<?php echo safeText($semester); ?>">
 

@@ -498,6 +498,7 @@ $domainOptions = [
             <h2><?php echo $form["plo_id"] !== "" ? "Edit PLO" : "Add New PLO"; ?></h2>
 
             <form method="POST" action="manage_program_specification_plos.php?id=<?php echo safeText($spec_id); ?>">
+                <?php echo csrfField(); ?>
 
                 <input type="hidden" name="plo_id" value="<?php echo safeText($form["plo_id"]); ?>">
 

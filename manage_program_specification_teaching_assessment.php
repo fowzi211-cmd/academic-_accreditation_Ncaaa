@@ -851,6 +851,7 @@ foreach ($markRows as $row) {
             <h2><?php echo $teachingForm["teaching_id"] !== "" ? "Edit Teaching Strategy" : "Add Teaching Strategy"; ?></h2>
 
             <form method="POST" action="manage_program_specification_teaching_assessment.php?id=<?php echo safeText($spec_id); ?>">
+                <?php echo csrfField(); ?>
                 <input type="hidden" name="form_type" value="teaching">
                 <input type="hidden" name="teaching_id" value="<?php echo safeText($teachingForm["teaching_id"]); ?>">
 
@@ -901,6 +902,7 @@ foreach ($markRows as $row) {
             <h2><?php echo $assessmentForm["assessment_id"] !== "" ? "Edit Assessment Method" : "Add Assessment Method"; ?></h2>
 
             <form method="POST" action="manage_program_specification_teaching_assessment.php?id=<?php echo safeText($spec_id); ?>">
+                <?php echo csrfField(); ?>
                 <input type="hidden" name="form_type" value="assessment">
                 <input type="hidden" name="assessment_id" value="<?php echo safeText($assessmentForm["assessment_id"]); ?>">
 
@@ -951,6 +953,7 @@ foreach ($markRows as $row) {
             <h2><?php echo $markForm["mark_id"] !== "" ? "Edit Mark Distribution" : "Add Mark Distribution"; ?></h2>
 
             <form method="POST" action="manage_program_specification_teaching_assessment.php?id=<?php echo safeText($spec_id); ?>">
+                <?php echo csrfField(); ?>
                 <input type="hidden" name="form_type" value="mark">
                 <input type="hidden" name="mark_id" value="<?php echo safeText($markForm["mark_id"]); ?>">
 

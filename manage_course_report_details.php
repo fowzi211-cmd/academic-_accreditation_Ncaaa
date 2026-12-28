@@ -1010,6 +1010,7 @@ $cloStatusOptions = ["Achieved", "Partially Achieved", "Not Achieved", "Pending"
 
         <div class="actions">
             <form method="POST" style="display:inline;">
+                <?php echo csrfField(); ?>
                 <input type="hidden" name="action" value="generate_clo_rows">
                 <button type="submit" class="btn btn-purple">
                     Generate CLO Result Rows from Specification
@@ -1017,6 +1018,7 @@ $cloStatusOptions = ["Achieved", "Partially Achieved", "Not Achieved", "Pending"
             </form>
 
             <form method="POST" style="display:inline;">
+                <?php echo csrfField(); ?>
                 <input type="hidden" name="action" value="generate_assessment_alignment_rows">
                 <button type="submit" class="btn">
                     Generate Assessment Alignment Rows
@@ -1024,6 +1026,7 @@ $cloStatusOptions = ["Achieved", "Partially Achieved", "Not Achieved", "Pending"
             </form>
 
             <form method="POST" style="display:inline;">
+                <?php echo csrfField(); ?>
                 <input type="hidden" name="action" value="mark_all_topics_covered">
                 <button type="submit" class="btn">
                     Mark All Topics Covered
@@ -1045,6 +1048,7 @@ $cloStatusOptions = ["Achieved", "Partially Achieved", "Not Achieved", "Pending"
         <h2>1. Grade Distribution</h2>
 
         <form method="POST">
+            <?php echo csrfField(); ?>
             <input type="hidden" name="action" value="add_grade">
 
             <div class="form-grid">
@@ -1090,6 +1094,7 @@ $cloStatusOptions = ["Achieved", "Partially Achieved", "Not Achieved", "Pending"
                         <td><?php echo nlText($row["notes"] ?? ""); ?></td>
                         <td>
                             <form method="POST" onsubmit="return confirm('Delete this row?');">
+                                <?php echo csrfField(); ?>
                                 <input type="hidden" name="action" value="delete_row">
                                 <input type="hidden" name="table" value="course_report_grade_distribution">
                                 <input type="hidden" name="row_id" value="<?php echo safeText($row["id"]); ?>">
@@ -1108,6 +1113,7 @@ $cloStatusOptions = ["Achieved", "Partially Achieved", "Not Achieved", "Pending"
         <h2>2. CLO Actual Achievement Results</h2>
 
         <form method="POST">
+            <?php echo csrfField(); ?>
             <input type="hidden" name="action" value="add_clo_result">
 
             <div class="form-grid">
@@ -1178,6 +1184,7 @@ $cloStatusOptions = ["Achieved", "Partially Achieved", "Not Achieved", "Pending"
                             <td><?php echo nlText($row["comments"] ?? ""); ?></td>
                             <td>
                                 <form method="POST" onsubmit="return confirm('Delete this row?');">
+                                    <?php echo csrfField(); ?>
                                     <input type="hidden" name="action" value="delete_row">
                                     <input type="hidden" name="table" value="course_report_clo_results">
                                     <input type="hidden" name="row_id" value="<?php echo safeText($row["id"]); ?>">
@@ -1197,6 +1204,7 @@ $cloStatusOptions = ["Achieved", "Partially Achieved", "Not Achieved", "Pending"
         <h2>3. Final Exam / Assessment Alignment</h2>
 
         <form method="POST">
+            <?php echo csrfField(); ?>
             <input type="hidden" name="action" value="add_exam_alignment">
 
             <div class="form-grid">
@@ -1249,6 +1257,7 @@ $cloStatusOptions = ["Achieved", "Partially Achieved", "Not Achieved", "Pending"
                         <td><?php echo nlText($row["alignment_notes"] ?? ""); ?></td>
                         <td>
                             <form method="POST" onsubmit="return confirm('Delete this row?');">
+                                <?php echo csrfField(); ?>
                                 <input type="hidden" name="action" value="delete_row">
                                 <input type="hidden" name="table" value="course_report_exam_alignment">
                                 <input type="hidden" name="row_id" value="<?php echo safeText($row["id"]); ?>">
@@ -1267,6 +1276,7 @@ $cloStatusOptions = ["Achieved", "Partially Achieved", "Not Achieved", "Pending"
         <h2>4. Topics Not Covered</h2>
 
         <form method="POST">
+            <?php echo csrfField(); ?>
             <input type="hidden" name="action" value="add_topic_not_covered">
 
             <label>Topic Title</label>
@@ -1299,6 +1309,7 @@ $cloStatusOptions = ["Achieved", "Partially Achieved", "Not Achieved", "Pending"
                         <td><?php echo nlText($row["corrective_action"] ?? ""); ?></td>
                         <td>
                             <form method="POST" onsubmit="return confirm('Delete this row?');">
+                                <?php echo csrfField(); ?>
                                 <input type="hidden" name="action" value="delete_row">
                                 <input type="hidden" name="table" value="course_report_topics_not_covered">
                                 <input type="hidden" name="row_id" value="<?php echo safeText($row["id"]); ?>">
@@ -1317,6 +1328,7 @@ $cloStatusOptions = ["Achieved", "Partially Achieved", "Not Achieved", "Pending"
         <h2>5. Previous Improvement Actions</h2>
 
         <form method="POST">
+            <?php echo csrfField(); ?>
             <input type="hidden" name="action" value="add_previous_action">
 
             <label>Previous Recommendation</label>
@@ -1364,6 +1376,7 @@ $cloStatusOptions = ["Achieved", "Partially Achieved", "Not Achieved", "Pending"
                         <td><?php echo nlText($row["evidence"] ?? ""); ?></td>
                         <td>
                             <form method="POST" onsubmit="return confirm('Delete this row?');">
+                                <?php echo csrfField(); ?>
                                 <input type="hidden" name="action" value="delete_row">
                                 <input type="hidden" name="table" value="course_report_previous_improvement_actions">
                                 <input type="hidden" name="row_id" value="<?php echo safeText($row["id"]); ?>">
@@ -1382,6 +1395,7 @@ $cloStatusOptions = ["Achieved", "Partially Achieved", "Not Achieved", "Pending"
         <h2>6. Course Improvement Plan</h2>
 
         <form method="POST">
+            <?php echo csrfField(); ?>
             <input type="hidden" name="action" value="add_improvement_plan">
 
             <label>Improvement Area</label>
@@ -1447,6 +1461,7 @@ $cloStatusOptions = ["Achieved", "Partially Achieved", "Not Achieved", "Pending"
                         <td><?php echo safeText($row["follow_up_status"] ?? ""); ?></td>
                         <td>
                             <form method="POST" onsubmit="return confirm('Delete this row?');">
+                                <?php echo csrfField(); ?>
                                 <input type="hidden" name="action" value="delete_row">
                                 <input type="hidden" name="table" value="course_report_improvement_plan">
                                 <input type="hidden" name="row_id" value="<?php echo safeText($row["id"]); ?>">

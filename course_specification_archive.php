@@ -789,6 +789,7 @@ $approvalStatusOptions = ["Draft", "Approved", "Not Approved", "Archived"];
             <h2><?php echo $form["archive_id"] !== "" ? "Edit Archive Record" : "Create Archive Record"; ?></h2>
 
             <form method="POST" action="course_specification_archive.php?program_specification_id=<?php echo safeText($program_specification_id); ?>">
+                <?php echo csrfField(); ?>
 
                 <input type="hidden" name="archive_id" value="<?php echo safeText($form["archive_id"]); ?>">
 

@@ -239,6 +239,7 @@ $statusOptions = ["Draft", "Under Review", "Approved", "Archived"];
 
     <div class="panel">
         <form method="POST" action="edit_study_plan.php?id=<?php echo safeText($study_plan_id); ?>">
+            <?php echo csrfField(); ?>
 
             <h2>Study Plan Identity</h2>
 

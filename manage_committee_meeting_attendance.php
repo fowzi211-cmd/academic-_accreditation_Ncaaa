@@ -566,6 +566,7 @@ $attendanceStatuses = ["Present", "Absent", "Excused", "Late", "Online"];
         </p>
 
         <form method="POST" action="manage_committee_meeting_attendance.php?id=<?php echo safeText($meeting_id); ?>">
+            <?php echo csrfField(); ?>
             <button type="submit"
                     name="generate_attendance"
                     class="btn btn-purple"
@@ -579,6 +580,7 @@ $attendanceStatuses = ["Present", "Absent", "Excused", "Late", "Online"];
         <h2>Add Attendance Manually</h2>
 
         <form method="POST" action="manage_committee_meeting_attendance.php?id=<?php echo safeText($meeting_id); ?>">
+            <?php echo csrfField(); ?>
             <div class="form-grid">
                 <div>
                     <label>Staff Member</label>
@@ -663,6 +665,7 @@ $attendanceStatuses = ["Present", "Absent", "Excused", "Late", "Online"];
                             <form method="POST"
                                   action="manage_committee_meeting_attendance.php?id=<?php echo safeText($meeting_id); ?>"
                                   class="inline-form">
+                                <?php echo csrfField(); ?>
 
                                 <input type="hidden" name="attendance_id" value="<?php echo safeText($row["id"]); ?>">
 

@@ -519,6 +519,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         <form method="POST"
               action="upload_study_plan_courses_csv.php?id=<?php echo safeText($study_plan_id); ?>"
               enctype="multipart/form-data">
+            <?php echo csrfField(); ?>
 
             <label>CSV File</label>
             <input type="file" name="csv_file" accept=".csv" required>

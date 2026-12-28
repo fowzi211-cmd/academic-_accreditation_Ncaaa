@@ -172,6 +172,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     <div class="panel">
 
         <form method="POST" action="edit_substandard.php?id=<?php echo htmlspecialchars($id); ?>" class="substandard-form">
+            <?php echo csrfField(); ?>
 
             <div class="form-section">
                 <h2>Substandard Information</h2>

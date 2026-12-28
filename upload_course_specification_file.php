@@ -663,6 +663,7 @@ $coveragePercent = $totalProgramCourses > 0 ? round(($matchedProgramCourses / $t
         <form method="POST"
               action="upload_course_specification_file.php?program_specification_id=<?php echo safeText($program_specification_id); ?>"
               enctype="multipart/form-data">
+            <?php echo csrfField(); ?>
 
             <input type="hidden" name="program_specification_id" value="<?php echo safeText($program_specification_id); ?>">
 

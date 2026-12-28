@@ -401,6 +401,7 @@ $totalFiles = count($backupFiles);
         <h2>Backup Files</h2>
 
         <form method="POST" onsubmit="return confirmDeleteSelected();">
+            <?php echo csrfField(); ?>
 
             <table>
                 <tr>

@@ -439,6 +439,7 @@ $statusOptions = ["Active", "Inactive", "On Leave", "Completed"];
         <h2>Add Committee Member</h2>
 
         <form method="POST" action="manage_committee_members.php?id=<?php echo safeText($committee_id); ?>">
+            <?php echo csrfField(); ?>
             <div class="form-grid">
                 <div>
                     <label>Staff Member</label>
@@ -540,6 +541,7 @@ $statusOptions = ["Active", "Inactive", "On Leave", "Completed"];
                             <form method="POST"
                                   action="manage_committee_members.php?id=<?php echo safeText($committee_id); ?>"
                                   class="inline-form">
+                                <?php echo csrfField(); ?>
 
                                 <input type="hidden" name="member_id" value="<?php echo safeText($member["id"]); ?>">
 

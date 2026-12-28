@@ -879,6 +879,7 @@ $basePageUrl = "my_tasks.php" . ($baseQueryString !== "" ? "?" . $baseQueryStrin
 
                         <td>
                             <form method="POST" action="my_tasks.php" class="quick-update">
+                                <?php echo csrfField(); ?>
                                 <input type="hidden" name="task_id" value="<?php echo safeText($task["id"]); ?>">
 
                                 <select name="status">

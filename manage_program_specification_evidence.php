@@ -557,6 +557,7 @@ $unlinkedSectionCount = count($sections) - $linkedSectionCount;
             <h2><?php echo $form["link_id"] !== "" ? "Edit Evidence Link" : "Add Evidence Link"; ?></h2>
 
             <form method="POST" action="manage_program_specification_evidence.php?id=<?php echo safeText($spec_id); ?>">
+                <?php echo csrfField(); ?>
 
                 <input type="hidden" name="link_id" value="<?php echo safeText($form["link_id"]); ?>">
 

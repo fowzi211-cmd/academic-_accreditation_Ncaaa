@@ -252,6 +252,7 @@ $files = $fileStmt->fetchAll(PDO::FETCH_ASSOC);
         <h2>Upload New File</h2>
 
         <form method="POST" enctype="multipart/form-data">
+            <?php echo csrfField(); ?>
 
             <label>Select Evidence File</label>
             <input type="file" name="evidence_file" required>

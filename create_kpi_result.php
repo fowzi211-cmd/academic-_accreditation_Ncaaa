@@ -294,6 +294,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     <div class="panel">
 
         <form method="POST" action="create_kpi_result.php<?php echo $selected_kpi_id !== "" ? '?kpi_id=' . htmlspecialchars($selected_kpi_id) : ''; ?>" class="kpi-result-form">
+            <?php echo csrfField(); ?>
 
             <div class="form-section">
                 <h2>KPI and Academic Period</h2>
