@@ -10,13 +10,15 @@ require_once "log_activity.php";
 
 requireRole(["Admin", "Quality Coordinator", "Program Leader"]);
 
-$program_specification_id = isset($_GET["program_specification_id"]) && is_numeric($_GET["program_specification_id"])
-    ? (int)$_GET["program_specification_id"]
-    : 3;
+$program_specification_id = requireRequestedProgramSpecificationId($conn, "program_specification_id");
 
 $course_specification_id = isset($_GET["course_specification_id"]) && is_numeric($_GET["course_specification_id"])
     ? (int)$_GET["course_specification_id"]
     : null;
+
+if ($course_specification_id !== null) {
+    requireCourseSpecificationAccess($conn, $course_specification_id);
+}
 
 $error = "";
 $success = "";
@@ -178,6 +180,11 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $postedCourseSpecId = isset($_POST["course_specification_id"]) && is_numeric($_POST["course_specification_id"])
         ? (int)$_POST["course_specification_id"]
         : null;
+
+    requireProgramSpecificationAccess($conn, $postedProgramSpecId);
+    if ($postedCourseSpecId !== null) {
+        requireCourseSpecificationAccess($conn, $postedCourseSpecId);
+    }
 
     $courseCode = strtoupper(trim($_POST["course_code"] ?? ""));
     $notes = trim($_POST["notes"] ?? "");

@@ -104,8 +104,8 @@ $countStmt = $conn->query("
                 THEN 1 ELSE 0 
             END
         ) AS overdue_tasks
-    FROM tasks
-");
+    FROM tasks t
+    WHERE " . taskScopeSql("t"));
 
 $counts = $countStmt->fetch(PDO::FETCH_ASSOC);
 
@@ -125,8 +125,9 @@ $courseReportFollowupTasks = 0;
 if ($hasRelatedModule) {
     $crStmt = $conn->prepare("
         SELECT COUNT(*)
-        FROM tasks
+        FROM tasks t
         WHERE related_module = :related_module
+          AND " . taskScopeSql("t") . "
     ");
     $crStmt->execute([":related_module" => "Course Reports"]);
     $courseReportFollowupTasks = (int)$crStmt->fetchColumn();
@@ -155,8 +156,8 @@ $attentionStmt = $conn->query("
     LEFT JOIN substandards ss ON t.substandard_id = ss.id
     LEFT JOIN standards s ON ss.standard_id = s.id
     LEFT JOIN evidence_items e ON t.evidence_id = e.id
-    WHERE 
-        (
+    WHERE " . taskScopeSql("t") . "
+        AND (
             t.priority = 'High'
             OR (
                 t.due_date IS NOT NULL
@@ -208,6 +209,7 @@ if ($hasRelatedModule && $hasRelatedRecordId) {
         LEFT JOIN course_reports cr
             ON t.related_record_id = cr.id
         WHERE t.related_module = :related_module
+          AND " . taskScopeSql("t") . "
         ORDER BY t.id DESC
         LIMIT 15
     ");
@@ -220,7 +222,8 @@ if ($hasRelatedModule && $hasRelatedRecordId) {
 // ===============================
 $statusStmt = $conn->query("
     SELECT status, COUNT(*) AS total
-    FROM tasks
+    FROM tasks t
+    WHERE " . taskScopeSql("t") . "
     GROUP BY status
     ORDER BY total DESC
 ");
@@ -231,7 +234,8 @@ $statusRows = $statusStmt->fetchAll(PDO::FETCH_ASSOC);
 // ===============================
 $priorityStmt = $conn->query("
     SELECT priority, COUNT(*) AS total
-    FROM tasks
+    FROM tasks t
+    WHERE " . taskScopeSql("t") . "
     GROUP BY priority
     ORDER BY 
         CASE 

@@ -66,7 +66,7 @@ $offset = ($page - 1) * $recordsPerPage;
 // ===============================
 // Build WHERE filters
 // ===============================
-$whereSql = " WHERE 1 = 1 ";
+$whereSql = " WHERE " . courseSpecificationScopeSql("cs");
 $params = [];
 
 if ($filter_search !== "") {

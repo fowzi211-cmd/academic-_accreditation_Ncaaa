@@ -17,7 +17,7 @@ if (!$id || !in_array($type, ['evidence', 'course_specification'], true)) {
 if ($type === 'evidence') {
     $statement = $conn->prepare('SELECT file_name AS original_name, file_path FROM evidence_files WHERE id = :id');
 } else {
-    $statement = $conn->prepare('SELECT original_filename AS original_name, file_path FROM course_specification_files WHERE id = :id');
+    $statement = $conn->prepare('SELECT original_filename AS original_name, file_path, program_specification_id, course_specification_id FROM course_specification_files WHERE id = :id');
 }
 
 $statement->execute([':id' => $id]);
@@ -26,6 +26,14 @@ $record = $statement->fetch(PDO::FETCH_ASSOC);
 if (!$record || empty($record['file_path'])) {
     http_response_code(404);
     exit('File not found.');
+}
+
+if ($type === 'course_specification') {
+    if (!empty($record['program_specification_id'])) {
+        requireProgramSpecificationAccess($conn, (int)$record['program_specification_id']);
+    } else {
+        requireCourseSpecificationAccess($conn, (int)$record['course_specification_id']);
+    }
 }
 
 try {

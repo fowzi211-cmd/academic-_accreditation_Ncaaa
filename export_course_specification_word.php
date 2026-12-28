@@ -10,6 +10,7 @@ require_once "db.php";
 requireRole(["Admin", "Quality Coordinator", "Program Leader", "Reviewer"]);
 
 $course_specification_id = isset($_GET["id"]) && is_numeric($_GET["id"]) ? (int)$_GET["id"] : 3;
+requireCourseSpecificationAccess($conn, $course_specification_id);
 
 function safeText($text) {
     return htmlspecialchars((string)($text ?? ""), ENT_QUOTES, "UTF-8");

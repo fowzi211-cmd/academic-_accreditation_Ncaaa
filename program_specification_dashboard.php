@@ -9,8 +9,7 @@ require_once "db.php";
 
 requireRole(["Admin", "Quality Coordinator", "Program Leader", "Reviewer"]);
 
-$spec_id = isset($_GET["id"]) && is_numeric($_GET["id"]) ? (int)$_GET["id"] : 3;
-requireProgramSpecificationAccess($conn, $spec_id);
+$spec_id = requireRequestedProgramSpecificationId($conn, "id");
 
 function safeText($text) {
     return htmlspecialchars((string)($text ?? ""), ENT_QUOTES, "UTF-8");

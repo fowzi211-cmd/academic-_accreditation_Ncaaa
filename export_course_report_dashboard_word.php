@@ -9,9 +9,7 @@ require_once "db.php";
 
 requireRole(["Admin", "Quality Coordinator", "Program Leader", "Faculty", "Reviewer"]);
 
-$program_specification_id = isset($_GET["program_specification_id"]) && is_numeric($_GET["program_specification_id"])
-    ? (int)$_GET["program_specification_id"]
-    : 3;
+$program_specification_id = requireRequestedProgramSpecificationId($conn, "program_specification_id");
 
 function safeText($text) {
     return htmlspecialchars((string)($text ?? ""), ENT_QUOTES, "UTF-8");
@@ -153,7 +151,7 @@ if (tableExists($conn, "course_specifications")) {
     $sql .= "
         WHERE 
             cs.program_specification_id = :program_specification_id
-            OR cr.course_specification_id IS NULL
+            OR (cr.course_specification_id IS NULL AND " . courseReportScopeSql("cr") . ")
     ";
     $params[":program_specification_id"] = $program_specification_id;
 }

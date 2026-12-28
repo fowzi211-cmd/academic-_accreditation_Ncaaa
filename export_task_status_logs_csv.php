@@ -17,7 +17,7 @@ $filter_search = trim($_GET["search"] ?? "");
 // ===============================
 // Build WHERE
 // ===============================
-$whereSql = " WHERE 1 = 1 ";
+$whereSql = " WHERE " . taskScopeSql("t");
 $params = [];
 
 if ($filter_task_id !== "" && is_numeric($filter_task_id)) {

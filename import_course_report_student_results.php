@@ -21,6 +21,7 @@ if (isset($_GET["id"]) && is_numeric($_GET["id"])) {
 if ($report_id <= 0) {
     die("Invalid course report ID.");
 }
+requireCourseReportAccess($conn, $report_id);
 
 $error = "";
 $success = "";
@@ -349,7 +350,7 @@ if (!$report) {
 
 $program_specification_id = isset($report["program_specification_id"]) && is_numeric($report["program_specification_id"])
     ? (int)$report["program_specification_id"]
-    : 3;
+    : defaultProgramSpecificationId($conn);
 
 $reportCourseCode = trim((string)($report["course_code"] ?? ""));
 

@@ -14,6 +14,7 @@ if (!isset($_GET["id"]) || !is_numeric($_GET["id"])) {
 }
 
 $spec_id = (int)$_GET["id"];
+requireProgramSpecificationAccess($conn, $spec_id);
 
 function safeText($text) {
     return htmlspecialchars((string)($text ?? ""), ENT_QUOTES, "UTF-8");

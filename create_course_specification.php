@@ -29,6 +29,14 @@ $defaultDepartment = $settings["department_name"] ?? "";
 $defaultProgram = $settings["program_name"] ?? "";
 
 // ===============================
+// Programs the user may attach the specification to
+// ===============================
+$programs = (new QualitySystem\Repositories\TaskRepository($conn))->programs((string)$_SESSION["role"], (int)$_SESSION["user_id"]);
+$selectedProgramId = is_numeric($_POST["program_specification_id"] ?? null)
+    ? (int)$_POST["program_specification_id"]
+    : (count($programs) === 1 ? (int)$programs[0]["id"] : null);
+
+// ===============================
 // Handle form submission
 // ===============================
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
@@ -66,10 +74,15 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $error = "Course code is required.";
     } elseif ($course_title === "") {
         $error = "Course title is required.";
+    } elseif ($selectedProgramId === null && !hasGlobalRecordAccess()) {
+        $error = "Select one of your programs.";
+    } elseif ($selectedProgramId !== null && !in_array($selectedProgramId, array_map("intval", array_column($programs, "id")), true)) {
+        $error = "The selected program is not available to you.";
     } else {
         $sql = "
             INSERT INTO course_specifications
             (
+                program_specification_id,
                 course_code,
                 course_title,
                 program_name,
@@ -95,6 +108,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             )
             VALUES
             (
+                :program_specification_id,
                 :course_code,
                 :course_title,
                 :program_name,
@@ -123,6 +137,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $stmt = $conn->prepare($sql);
 
         $stmt->execute([
+            ":program_specification_id" => $selectedProgramId,
             ":course_code" => $course_code,
             ":course_title" => $course_title,
             ":program_name" => $program_name,
@@ -275,6 +290,18 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                     <div>
                         <label>Course Title</label>
                         <input type="text" name="course_title" required placeholder="Example: Medical Terminology in Public Health">
+                    </div>
+
+                    <div>
+                        <label for="program_specification_id">Program Specification</label>
+                        <select id="program_specification_id" name="program_specification_id"<?php echo hasGlobalRecordAccess() ? "" : " required"; ?>>
+                            <option value="">Select a program</option>
+                            <?php foreach ($programs as $program): ?>
+                                <option value="<?php echo (int)$program["id"]; ?>"<?php echo $selectedProgramId === (int)$program["id"] ? " selected" : ""; ?>>
+                                    <?php echo htmlspecialchars((string)$program["program_name"]); ?>
+                                </option>
+                            <?php endforeach; ?>
+                        </select>
                     </div>
 
                     <div>

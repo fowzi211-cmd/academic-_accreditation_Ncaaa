@@ -37,8 +37,7 @@ $sql = "
     LEFT JOIN course_specifications cs
         ON cs.id = cr.course_specification_id
 
-    WHERE 1 = 1
-";
+    WHERE " . courseReportScopeSql("cr");
 
 $params = [];
 

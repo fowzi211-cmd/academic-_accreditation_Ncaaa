@@ -182,7 +182,8 @@ $latestCourseReportsStmt = $conn->query("
         students_failed,
         status,
         updated_at
-    FROM course_reports
+    FROM course_reports cr
+    WHERE " . courseReportScopeSql("cr") . "
     ORDER BY id DESC
     LIMIT 5
 ");
@@ -349,6 +350,7 @@ $pendingTaskListStmt = $conn->query("
     LEFT JOIN substandards ss ON t.substandard_id = ss.id
     LEFT JOIN standards s ON ss.standard_id = s.id
     WHERE t.status IN ('Pending', 'In Progress')
+      AND " . taskScopeSql("t") . "
     ORDER BY 
         CASE 
             WHEN t.priority = 'High' THEN 1
@@ -379,7 +381,8 @@ $overdueTaskListStmt = $conn->query("
     FROM tasks t
     LEFT JOIN substandards ss ON t.substandard_id = ss.id
     LEFT JOIN standards s ON ss.standard_id = s.id
-    WHERE t.due_date IS NOT NULL
+    WHERE " . taskScopeSql("t") . "
+      AND t.due_date IS NOT NULL
       AND t.due_date < CURDATE()
       AND t.status NOT IN ('Completed', 'Cancelled')
     ORDER BY t.due_date ASC, t.id DESC

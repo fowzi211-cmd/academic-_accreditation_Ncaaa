@@ -157,8 +157,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["update_status"])) {
         if (hasRole(["Admin", "Quality Coordinator", "Program Leader"])) {
             $loadStmt = $conn->prepare("
                 SELECT id, status, responsible_person
-                FROM tasks
-                WHERE id = :id
+                FROM tasks t
+                WHERE t.id = :id
+                  AND " . taskScopeSql("t") . "
                 LIMIT 1
             ");
             $loadStmt->execute([":id" => $task_id]);
@@ -238,7 +239,9 @@ $fromSql = "
 $whereSql = " WHERE 1 = 1 ";
 $params = [];
 
-if (!hasRole(["Admin", "Quality Coordinator", "Program Leader"])) {
+if (hasRole("Program Leader")) {
+    $whereSql .= " AND " . taskScopeSql("t");
+} elseif (!hasRole(["Admin", "Quality Coordinator"])) {
     $whereSql .= " AND t.responsible_person LIKE :responsible_person_logged";
     $params[":responsible_person_logged"] = "%" . $loggedUserName . "%";
 }

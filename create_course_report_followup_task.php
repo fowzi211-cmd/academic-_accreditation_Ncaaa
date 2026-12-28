@@ -20,6 +20,7 @@ if (isset($_GET["report_id"]) && is_numeric($_GET["report_id"])) {
 if ($report_id <= 0) {
     die("Invalid course report ID.");
 }
+requireCourseReportAccess($conn, $report_id);
 
 // ===============================
 // Helper functions
@@ -186,6 +187,20 @@ function createTask(
         $columns[] = "related_record_id";
         $placeholders[] = ":related_record_id";
         $params[":related_record_id"] = $relatedReportId;
+    }
+
+    if (columnExists($conn, "tasks", "created_by_user_id")) {
+        $columns[] = "created_by_user_id";
+        $placeholders[] = ":created_by_user_id";
+        $params[":created_by_user_id"] = (int)$_SESSION["user_id"];
+    }
+
+    if (columnExists($conn, "tasks", "program_specification_id")) {
+        $programStmt = $conn->prepare("SELECT cs.program_specification_id FROM course_reports cr INNER JOIN course_specifications cs ON cs.id = cr.course_specification_id WHERE cr.id = :id");
+        $programStmt->execute([":id" => $relatedReportId]);
+        $columns[] = "program_specification_id";
+        $placeholders[] = ":program_specification_id";
+        $params[":program_specification_id"] = $programStmt->fetchColumn() ?: null;
     }
 
     if (columnExists($conn, "tasks", "created_at")) {

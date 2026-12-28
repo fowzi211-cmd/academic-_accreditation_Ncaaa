@@ -21,6 +21,7 @@ if (!isset($_GET["id"]) || !is_numeric($_GET["id"])) {
 }
 
 $spec_id = (int)$_GET["id"];
+requireCourseSpecificationAccess($conn, $spec_id);
 
 // ===============================
 // Helper functions
