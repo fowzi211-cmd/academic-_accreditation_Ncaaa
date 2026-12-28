@@ -65,8 +65,7 @@ $sql = "
         ON t.related_module = 'Course Reports'
        AND t.related_record_id = cr.id
 
-    WHERE 1 = 1
-";
+    WHERE " . taskScopeSql("t");
 
 $params = [];
 

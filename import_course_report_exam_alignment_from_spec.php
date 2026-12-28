@@ -11,6 +11,7 @@ if (!isset($_GET["id"]) || !is_numeric($_GET["id"])) {
 }
 
 $report_id = (int)$_GET["id"];
+requireCourseReportAccess($conn, $report_id);
 
 // ===============================
 // Helper functions

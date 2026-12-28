@@ -10,7 +10,7 @@ require_once "log_activity.php";
 
 requireRole(["Admin", "Quality Coordinator", "Program Leader", "Reviewer"]);
 
-$spec_id = isset($_GET["id"]) && is_numeric($_GET["id"]) ? (int)$_GET["id"] : 3;
+$spec_id = requireRequestedProgramSpecificationId($conn, "id");
 $error = "";
 $success = "";
 

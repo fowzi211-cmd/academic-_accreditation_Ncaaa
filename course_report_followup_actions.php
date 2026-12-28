@@ -154,6 +154,7 @@ $stmt = $conn->query("
     FROM course_reports cr
     LEFT JOIN course_specifications cs
         ON cs.id = cr.course_specification_id
+    WHERE " . courseReportScopeSql("cr") . "
     ORDER BY cr.id DESC
 ");
 

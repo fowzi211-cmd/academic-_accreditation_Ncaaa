@@ -20,6 +20,7 @@ if (!isset($_GET["id"]) || !is_numeric($_GET["id"])) {
 }
 
 $id = (int)$_GET["id"];
+requireTaskAccess($conn, $id);
 $error = "";
 
 // ===============================
@@ -188,7 +189,8 @@ if (tableExists($conn, "course_reports")) {
             academic_year,
             semester,
             status
-        FROM course_reports
+        FROM course_reports cr
+        WHERE " . courseReportScopeSql("cr") . "
         ORDER BY id DESC
     ");
     $courseReports = $courseReportStmt->fetchAll(PDO::FETCH_ASSOC);
@@ -230,6 +232,10 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
     if ($related_module === "") {
         $related_record_id = null;
+    }
+
+    if ($related_module === "Course Reports" && $related_record_id !== null) {
+        requireCourseReportAccess($conn, $related_record_id);
     }
 
     if ($task_title === "") {

@@ -10,9 +10,7 @@ require_once "log_activity.php";
 
 requireRole(["Admin", "Quality Coordinator", "Program Leader"]);
 
-$program_specification_id = isset($_GET["program_specification_id"]) && is_numeric($_GET["program_specification_id"])
-    ? (int)$_GET["program_specification_id"]
-    : 3;
+$program_specification_id = requireRequestedProgramSpecificationId($conn, "program_specification_id");
 
 $error = "";
 $success = "";
@@ -142,6 +140,7 @@ $reportSelectColumns = ["cr.*"];
 $reportSql = "
     SELECT " . implode(", ", $reportSelectColumns) . "
     FROM course_reports cr
+    WHERE " . courseReportScopeSql("cr") . "
     ORDER BY cr.id DESC
 ";
 $reportStmt = $conn->query($reportSql);
@@ -356,8 +355,10 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         if (!is_array($selectedReportIds) || count($selectedReportIds) === 0) {
             $error = "Select at least one report to unlink.";
         } else {
+            $accessibleReportIds = array_column($rows, "report_id");
+
             foreach ($selectedReportIds as $reportId) {
-                if (!is_numeric($reportId)) {
+                if (!is_numeric($reportId) || !in_array((int)$reportId, $accessibleReportIds, true)) {
                     continue;
                 }
 

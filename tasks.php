@@ -153,7 +153,7 @@ $hasRelatedRecordId = columnExists($conn, "tasks", "related_record_id");
 // ===============================
 // Build WHERE
 // ===============================
-$whereSql = " WHERE 1 = 1 ";
+$whereSql = " WHERE " . taskScopeSql("t");
 $params = [];
 
 if ($filter_status !== "") {

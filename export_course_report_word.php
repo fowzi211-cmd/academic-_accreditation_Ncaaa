@@ -14,6 +14,7 @@ if (!isset($_GET["id"]) || !is_numeric($_GET["id"])) {
 }
 
 $course_report_id = (int)$_GET["id"];
+requireCourseReportAccess($conn, $course_report_id);
 
 function safeText($text) {
     return htmlspecialchars((string)($text ?? ""), ENT_QUOTES, "UTF-8");

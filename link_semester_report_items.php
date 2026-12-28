@@ -75,6 +75,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["link_evidence"])) {
 // ===============================
 if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["link_task"])) {
     $task_id = !empty($_POST["task_id"]) ? (int)$_POST["task_id"] : 0;
+    if ($task_id > 0) {
+        requireTaskAccess($conn, $task_id);
+    }
     $notes = trim($_POST["task_notes"] ?? "");
 
     if ($task_id > 0) {
@@ -114,6 +117,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["link_task"])) {
 // ===============================
 if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["link_course_report"])) {
     $course_report_id = !empty($_POST["course_report_id"]) ? (int)$_POST["course_report_id"] : 0;
+    if ($course_report_id > 0) {
+        requireCourseReportAccess($conn, $course_report_id);
+    }
     $notes = trim($_POST["course_report_notes"] ?? "");
 
     if ($course_report_id > 0) {
@@ -221,6 +227,7 @@ $taskStmt = $conn->query("
     FROM tasks t
     LEFT JOIN substandards ss ON t.substandard_id = ss.id
     LEFT JOIN standards s ON ss.standard_id = s.id
+    WHERE " . taskScopeSql("t") . "
     ORDER BY t.id DESC
 ");
 $tasks = $taskStmt->fetchAll(PDO::FETCH_ASSOC);
@@ -237,7 +244,8 @@ $courseReportStmt = $conn->query("
         semester,
         course_coordinator,
         status
-    FROM course_reports
+    FROM course_reports cr
+    WHERE " . courseReportScopeSql("cr") . "
     ORDER BY id DESC
 ");
 $courseReports = $courseReportStmt->fetchAll(PDO::FETCH_ASSOC);

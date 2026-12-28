@@ -20,6 +20,7 @@ if (isset($_GET["id"]) && is_numeric($_GET["id"])) {
 if ($report_id <= 0) {
     die("Invalid course report ID.");
 }
+requireCourseReportAccess($conn, $report_id);
 
 // ===============================
 // Helper functions

@@ -172,7 +172,7 @@ if ($course_specification_id > 0 && tableExists($conn, "course_specifications"))
     $courseSpec = $specStmt->fetch(PDO::FETCH_ASSOC);
 }
 
-$program_specification_id = 3;
+$program_specification_id = defaultProgramSpecificationId($conn);
 
 if ($courseSpec && isset($courseSpec["program_specification_id"]) && is_numeric($courseSpec["program_specification_id"])) {
     $program_specification_id = (int)$courseSpec["program_specification_id"];

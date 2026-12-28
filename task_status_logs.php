@@ -59,7 +59,7 @@ $offset = ($page - 1) * $recordsPerPage;
 // ===============================
 // Build WHERE
 // ===============================
-$whereSql = " WHERE 1 = 1 ";
+$whereSql = " WHERE " . taskScopeSql("t");
 $params = [];
 
 if ($filter_task_id !== "" && is_numeric($filter_task_id)) {
@@ -177,7 +177,9 @@ $summaryStmt = $conn->query("
         SUM(CASE WHEN new_status = 'In Progress' THEN 1 ELSE 0 END) AS progress_logs,
         SUM(CASE WHEN new_status = 'Completed' THEN 1 ELSE 0 END) AS completed_logs,
         SUM(CASE WHEN new_status = 'Cancelled' THEN 1 ELSE 0 END) AS cancelled_logs
-    FROM task_status_logs
+    FROM task_status_logs l
+    LEFT JOIN tasks t ON l.task_id = t.id
+    WHERE " . taskScopeSql("t") . "
 ");
 
 $summary = $summaryStmt->fetch(PDO::FETCH_ASSOC);

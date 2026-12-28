@@ -117,7 +117,8 @@ if (tableExists($conn, "course_reports")) {
             academic_year,
             semester,
             status
-        FROM course_reports
+        FROM course_reports cr
+        WHERE " . courseReportScopeSql("cr") . "
         ORDER BY id DESC
     ");
     $courseReports = $courseReportStmt->fetchAll(PDO::FETCH_ASSOC);
@@ -159,6 +160,10 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
     if ($related_module === "") {
         $related_record_id = null;
+    }
+
+    if ($related_module === "Course Reports" && $related_record_id !== null) {
+        requireCourseReportAccess($conn, $related_record_id);
     }
 
     if ($task_title === "") {
@@ -212,6 +217,12 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             $columns[] = "related_record_id";
             $placeholders[] = ":related_record_id";
             $params[":related_record_id"] = $related_record_id;
+        }
+
+        if (columnExists($conn, "tasks", "created_by_user_id")) {
+            $columns[] = "created_by_user_id";
+            $placeholders[] = ":created_by_user_id";
+            $params[":created_by_user_id"] = (int)$_SESSION["user_id"];
         }
 
         $sql = "
