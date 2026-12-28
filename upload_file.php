@@ -45,7 +45,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $error = "Please select a valid file.";
     } else {
 
-        $uploadDir = ensureStorageDirectory('uploads');
+        $uploadDir = ensureStorageDirectory('uploads') . DIRECTORY_SEPARATOR;
 
         $originalName = $_FILES["evidence_file"]["name"];
         $tmpName = $_FILES["evidence_file"]["tmp_name"];
