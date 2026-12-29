@@ -12,6 +12,14 @@ requireRole(["Admin", "Quality Coordinator", "Program Leader", "Faculty", "Revie
 $userName = $_SESSION["full_name"] ?? "";
 $userRole = $_SESSION["role"] ?? "";
 
+// The home page must still open if today's work cannot be read.
+try {
+    $dailyWork = (new \QualitySystem\Services\DailyWorkService($conn, (string)$userRole, (int)$_SESSION["user_id"], "en"))->mine();
+} catch (Throwable $error) {
+    error_log("Daily work: " . $error->getMessage());
+    $dailyWork = null;
+}
+
 // ===============================
 // Quick counts
 // ===============================
@@ -199,6 +207,17 @@ $missingEvidenceSubstandards = $conn->query("
             <strong><?php echo htmlspecialchars($userRole); ?></strong>
         </div>
     </div>
+
+    <?php if ($dailyWork !== null): ?>
+    <div class="welcome-box">
+        <div class="welcome-title"><a href="/today">Today's work</a></div>
+        <div class="welcome-meta">
+            <?php echo count($dailyWork["sections"]["late"]); ?> overdue ·
+            <?php echo count($dailyWork["sections"]["week"]); ?> due within 7 days ·
+            <?php echo count($dailyWork["sections"]["waiting"]); ?> waiting for you
+        </div>
+    </div>
+    <?php endif; ?>
 
     <div class="quick-stats">
         <div class="stat-card">
