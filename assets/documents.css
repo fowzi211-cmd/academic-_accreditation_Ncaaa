@@ -39,3 +39,11 @@
 .doc-manage{margin-block:1rem}.doc-diff{background:#fff;border:1px solid #d7dce1;border-radius:10px;padding:.5rem 1.2rem;margin-block-end:1rem}
 .documents ins{background:#d9f2e0;text-decoration:none}.documents del{background:#fbdde0}
 @media(max-width:800px){.doc-columns{grid-template-columns:1fr}}
+/* Accreditation requirements */
+.req-standards{display:grid;gap:.4rem;margin-block-end:1rem}.req-standards a{display:grid;grid-template-columns:minmax(0,2fr) minmax(80px,3fr) 3.5rem;gap:1rem;align-items:center;background:#fff;border:1px solid #d7dce1;border-radius:8px;padding:.5rem .9rem;color:#243447;text-decoration:none}
+.req-bar{height:.6rem;background:#e1e5e9;border-radius:1rem;overflow:hidden}.req-bar span{display:block;height:100%;background:#1769d2}
+.documents [aria-current=true]{border-color:#1769d2;box-shadow:inset 0 0 0 1px #1769d2}
+.req-tabs a{padding:.35rem .8rem;border:1px solid #ccd3da;border-radius:1rem;background:#fff;color:#243447;text-decoration:none}
+.req-list .req-criterion th{background:#f3f6f9;font-weight:600;padding-block-start:1rem}.req-list td:first-child{min-width:240px}
+.req-links{list-style:none;padding:0}.req-links li{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;padding:.7rem 0;border-block-end:1px solid #e1e5e9}.req-links small{display:block;color:#55606b}
+.doc-columns>div>section{margin-block-end:1rem}.doc-next h3{font-size:1rem}

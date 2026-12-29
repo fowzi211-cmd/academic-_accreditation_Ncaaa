@@ -10,6 +10,7 @@ use QualitySystem\Repositories\GovernedDocumentRepository;
 use QualitySystem\Security\AuditLogger;
 use QualitySystem\Security\PermissionMatrix;
 use QualitySystem\Security\RecordScope;
+use QualitySystem\Support\UploadedDocument;
 use RuntimeException;
 use Throwable;
 
@@ -17,7 +18,6 @@ final class GovernedDocumentService
 {
     private const MODULE = 'governed_documents';
     private const MAX_SECTIONS = 80;
-    private const MAX_FILE_BYTES = 20 * 1024 * 1024;
 
     public function __construct(private readonly PDO $pdo, private readonly GovernedDocumentRepository $repo, private readonly string $role, private readonly int $userId, private readonly string $userName) {}
 
@@ -63,7 +63,7 @@ final class GovernedDocumentService
             $this->repo->replaceSections((int)$draft['id'], $sections);
             $this->event($id, (int)$draft['id'], self::label($draft), 'edited');
         }, $upload);
-        if ($oldFile !== null) $this->removeFile($oldFile);
+        if ($oldFile !== null) UploadedDocument::remove($oldFile);
     }
 
     /** Starts an amendment from the published version. */
@@ -140,7 +140,7 @@ final class GovernedDocumentService
             $this->repo->delete($id);
             AuditLogger::record($this->pdo, 'governed_document_deleted', 'allowed', 'Governed Documents', [], 'governed_document', $id);
         });
-        foreach ($files as $key) $this->removeFile((string)$key);
+        foreach ($files as $key) UploadedDocument::remove((string)$key);
     }
 
     public static function label(array $version): string
@@ -239,26 +239,12 @@ final class GovernedDocumentService
 
     private function storeUpload(array $file): array
     {
-        $error = $file['error'] ?? UPLOAD_ERR_NO_FILE;
-        if ($error === UPLOAD_ERR_NO_FILE) return [];
-        if ($error !== UPLOAD_ERR_OK || !is_uploaded_file((string)$file['tmp_name']) || (int)$file['size'] > self::MAX_FILE_BYTES) throw new DocumentValidationException([['error_file']]);
-        $extension = strtolower(pathinfo((string)$file['name'], PATHINFO_EXTENSION));
         try {
-            $mime = validateUploadedDocument((string)$file['tmp_name'], $extension, ['pdf', 'docx']);
+            $stored = UploadedDocument::store($file, 'uploads/governed_documents', ['pdf', 'docx']);
         } catch (RuntimeException) {
             throw new DocumentValidationException([['error_file']]);
         }
-        $directory = ensureStorageDirectory('uploads/governed_documents');
-        $name = bin2hex(random_bytes(24)) . '.' . $extension;
-        $target = $directory . DIRECTORY_SEPARATOR . $name;
-        if (!move_uploaded_file((string)$file['tmp_name'], $target)) throw new DocumentValidationException([['error_file']]);
-        return ['file_original_name' => safeDownloadName((string)$file['name']), 'file_storage_key' => 'uploads/governed_documents/' . $name, 'file_sha256' => hash_file('sha256', $target), 'file_mime' => $mime, 'file_size' => filesize($target)];
-    }
-
-    private function removeFile(string $key): void
-    {
-        $path = storagePath($key);
-        if (is_file($path)) unlink($path);
+        return $stored === null ? [] : ['file_original_name' => $stored['name'], 'file_storage_key' => $stored['key'], 'file_sha256' => $stored['sha256'], 'file_mime' => $stored['mime'], 'file_size' => $stored['size']];
     }
 
     private function openVersion(int $id): ?array
@@ -301,7 +287,7 @@ final class GovernedDocumentService
             return $result;
         } catch (Throwable $error) {
             if ($this->pdo->inTransaction()) $this->pdo->rollBack();
-            if (isset($upload['file_storage_key'])) $this->removeFile($upload['file_storage_key']);
+            if (isset($upload['file_storage_key'])) UploadedDocument::remove($upload['file_storage_key']);
             throw $error;
         }
     }

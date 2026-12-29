@@ -74,6 +74,20 @@ if ($taskCount > 0) {
 }
 
 // ===============================
+// Prevent deletion if accreditation requirements are linked
+// ===============================
+$requirementStmt = $conn->prepare("
+    SELECT COUNT(*)
+    FROM criterion_requirements
+    WHERE substandard_id = :id
+");
+$requirementStmt->execute([":id" => $id]);
+
+if ((int)$requirementStmt->fetchColumn() > 0) {
+    die("Cannot delete this substandard because accreditation requirements are linked to it. Move those requirements to another criterion first.");
+}
+
+// ===============================
 // Delete substandard
 // ===============================
 $deleteStmt = $conn->prepare("

@@ -33,6 +33,13 @@ final class PermissionMatrix
             'delete'=>['Admin','Quality Coordinator'],
             'approve'=>['Admin','Quality Coordinator'],
         ],
+        'requirements'=>[
+            'view'=>['Admin','Quality Coordinator','Program Leader','Faculty','Reviewer'],
+            'view_all'=>['Admin','Quality Coordinator','Program Leader','Reviewer'],
+            'plan'=>['Admin','Quality Coordinator','Program Leader'],
+            'review'=>['Admin','Quality Coordinator','Reviewer'],
+            'catalogue'=>['Admin','Quality Coordinator'],
+        ],
         'governed_documents'=>[
             'view'=>['Admin','Quality Coordinator','Program Leader','Faculty','Reviewer'],
             'drafts'=>['Admin','Quality Coordinator','Program Leader','Reviewer'],

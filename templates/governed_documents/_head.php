@@ -10,7 +10,7 @@ $badge = static function (string $status) use ($t): string {
 $other = $tr->language === 'ar' ? 'en' : 'ar';
 // Only a page opened with GET can be reloaded in the other language.
 $switchQuery = http_build_query(['lang' => $other] + array_filter($_GET, 'is_string'));
-$switchPath = ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET' ? (string)parse_url($_SERVER['REQUEST_URI'] ?? '/documents', PHP_URL_PATH) : '/documents';
+$switchPath = ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET' ? (string)parse_url($_SERVER['REQUEST_URI'] ?? '/documents', PHP_URL_PATH) : ($homePath ?? '/documents');
 ?><!doctype html>
 <html lang="<?= $h($tr->language) ?>" dir="<?= $tr->direction() ?>">
 <head>
