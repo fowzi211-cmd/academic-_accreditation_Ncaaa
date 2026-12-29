@@ -7,6 +7,8 @@ require_once "auth_check.php";
 require_once "role_check.php";
 require_once "db.php";
 
+use QualitySystem\Support\TimeZone;
+
 requireRole("Admin");
 
 $error = "";
@@ -73,6 +75,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $default_academic_year = trim($_POST["default_academic_year"] ?? "");
     $default_semester = trim($_POST["default_semester"] ?? "");
 
+    $time_zone = trim($_POST["time_zone"] ?? "");
+
     $quality_coordinator = trim($_POST["quality_coordinator"] ?? "");
     $program_leader = trim($_POST["program_leader"] ?? "");
 
@@ -84,6 +88,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $error = "Department name is required.";
     } elseif ($program_name === "") {
         $error = "Program name is required.";
+    } elseif (!TimeZone::isValid($time_zone)) {
+        $error = "Choose a time zone from the list.";
     } else {
         $sql = "
             UPDATE system_settings
@@ -94,6 +100,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 program_name = :program_name,
                 default_academic_year = :default_academic_year,
                 default_semester = :default_semester,
+                time_zone = :time_zone,
                 quality_coordinator = :quality_coordinator,
                 program_leader = :program_leader
             WHERE id = :id
@@ -108,11 +115,13 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             ":program_name" => $program_name,
             ":default_academic_year" => $default_academic_year,
             ":default_semester" => $default_semester,
+            ":time_zone" => $time_zone,
             ":quality_coordinator" => $quality_coordinator,
             ":program_leader" => $program_leader,
             ":id" => $settings["id"]
         ]);
 
+        TimeZone::apply($conn);
         $message = "Settings updated successfully.";
 
         // Reload settings
@@ -300,6 +309,24 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                                 </option>
                             <?php endforeach; ?>
                         </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h2>Date and Time</h2>
+
+                <div class="form-grid">
+                    <div>
+                        <label for="time_zone">Time Zone</label>
+                        <select name="time_zone" id="time_zone" required>
+                            <?php foreach (TimeZone::all() as $zone): ?>
+                                <option value="<?php echo htmlspecialchars($zone); ?>"<?php if (($settings["time_zone"] ?? TimeZone::DEFAULT) === $zone) echo " selected"; ?>><?php echo htmlspecialchars($zone . " (" . TimeZone::offset($zone) . ")"); ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                        <div class="hint">
+                            Sets when a new day starts for due dates and alerts. Current time: <?php echo date("Y-m-d H:i"); ?>
+                        </div>
                     </div>
                 </div>
             </div>

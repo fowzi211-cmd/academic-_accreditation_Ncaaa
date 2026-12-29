@@ -2,6 +2,7 @@
 
 require_once __DIR__ . '/schema_readiness.php';
 require_once __DIR__ . '/app/Support/DatabaseConfig.php';
+require_once __DIR__ . '/app/Support/TimeZone.php';
 
 $databaseConfig = \QualitySystem\Support\DatabaseConfig::load();
 $host = $databaseConfig['host'];
@@ -28,6 +29,7 @@ try {
             PDO::ATTR_EMULATE_PREPARES => false
         ]
     );
+    \QualitySystem\Support\TimeZone::apply($conn);
 
 } catch (PDOException $e) {
     error_log('Database connection failed: ' . $e->getMessage());
