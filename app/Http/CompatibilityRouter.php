@@ -31,6 +31,13 @@ final class CompatibilityRouter
             (new \QualitySystem\Controllers\ProgramManualController($conn, $this->projectRoot))->dispatch($path, $_SERVER['REQUEST_METHOD'] ?? 'GET');
             return;
         }
+        if ($path === '/requirements' || str_starts_with($path, '/requirements/')) {
+            require_once $this->projectRoot . '/auth_check.php';
+            require_once $this->projectRoot . '/role_check.php';
+            require_once $this->projectRoot . '/db.php';
+            (new \QualitySystem\Controllers\RequirementController($conn, $this->projectRoot))->dispatch($path, $_SERVER['REQUEST_METHOD'] ?? 'GET');
+            return;
+        }
         if ($path === '/documents' || str_starts_with($path, '/documents/')) {
             require_once $this->projectRoot . '/auth_check.php';
             require_once $this->projectRoot . '/role_check.php';
