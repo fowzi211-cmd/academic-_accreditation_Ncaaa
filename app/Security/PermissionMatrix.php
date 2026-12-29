@@ -33,6 +33,15 @@ final class PermissionMatrix
             'delete'=>['Admin','Quality Coordinator'],
             'approve'=>['Admin','Quality Coordinator'],
         ],
+        'governed_documents'=>[
+            'view'=>['Admin','Quality Coordinator','Program Leader','Faculty','Reviewer'],
+            'drafts'=>['Admin','Quality Coordinator','Program Leader','Reviewer'],
+            'create'=>['Admin','Quality Coordinator','Program Leader'],
+            'update'=>['Admin','Quality Coordinator','Program Leader'],
+            'review'=>['Admin','Quality Coordinator','Reviewer'],
+            'approve'=>['Admin','Quality Coordinator'],
+            'delete'=>['Admin','Quality Coordinator'],
+        ],
         'backups'=>['view'=>['Admin','Quality Coordinator'],'manage'=>['Admin','Quality Coordinator']],
     ];
     public static function allows(string $role,string $module,string $action):bool{return in_array($role,self::MATRIX[$module][$action]??[],true);}

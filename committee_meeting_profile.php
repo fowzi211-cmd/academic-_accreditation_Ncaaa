@@ -498,6 +498,24 @@ $meetingStatusClass = getStatusClass($meeting["status"] ?? "");
         </table>
     </div>
 
+    <?php $decidedDocuments = tableExists($conn, "governed_document_decisions") ? (new \QualitySystem\Repositories\GovernedDocumentRepository($conn))->decidedInMeeting((int)$meeting["id"], (string)($_SESSION["role"] ?? ""), (int)($_SESSION["user_id"] ?? 0)) : []; ?>
+    <?php if ($decidedDocuments): ?>
+    <div class="panel">
+        <h2>Policies and Manuals Decided</h2>
+        <table>
+            <tr><th>Document</th><th>Version</th><th>Decision</th><th>Decision Number</th></tr>
+            <?php foreach ($decidedDocuments as $decided): ?>
+                <tr>
+                    <td><a href="/documents/<?php echo (int)$decided["document_id"]; ?>?version=<?php echo (int)$decided["version_id"]; ?>"><?php echo safeText($decided["doc_code"] . " · " . $decided["title"]); ?></a></td>
+                    <td><?php echo safeText($decided["version_major"] . "." . $decided["version_minor"]); ?></td>
+                    <td><?php echo $decided["decision"] === "Approved" ? "Approved" : "Returned for changes"; ?></td>
+                    <td><?php echo safeText($decided["decision_reference"]); ?></td>
+                </tr>
+            <?php endforeach; ?>
+        </table>
+    </div>
+    <?php endif; ?>
+
     <div class="panel">
         <h2>Meeting Recommendations</h2>
 
