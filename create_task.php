@@ -26,7 +26,7 @@ function safeText($text) {
 
 function tableExists($conn, $tableName) {
     try {
-        $stmt = $conn->prepare("SHOW TABLES LIKE :table_name");
+        $stmt = $conn->prepare("SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = :table_name");
         $stmt->execute([":table_name" => $tableName]);
         return $stmt->fetch(PDO::FETCH_NUM) ? true : false;
     } catch (Exception $e) {

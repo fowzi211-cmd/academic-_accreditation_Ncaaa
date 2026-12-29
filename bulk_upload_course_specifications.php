@@ -67,13 +67,7 @@ function cleanFilename($filename) {
 }
 
 function detectCourseCodeFromFilename($filename) {
-    $base = strtoupper($filename);
-
-    if (preg_match('/\b([A-Z]{2,6}\s*\d{3,5}[A-Z]?)\b/', $base, $matches)) {
-        return str_replace(" ", "", $matches[1]);
-    }
-
-    return "";
+    return \QualitySystem\Support\CourseSpecificationDocx::codeFromFilename((string)$filename);
 }
 
 function getUserIdIfAvailable() {
