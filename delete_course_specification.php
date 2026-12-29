@@ -188,13 +188,15 @@ try {
         "course_specification_assessments",
         "course_specification_resources",
         "course_specification_facilities",
+        "course_specification_quality",
+        "course_specification_approval",
         "course_specification_quality_assessment",
         "course_specification_teaching_modes",
         "course_specification_contact_hours"
     ];
 
     foreach ($childTables as $table) {
-        $tableCheck = $conn->prepare("SHOW TABLES LIKE :table_name");
+        $tableCheck = $conn->prepare("SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = :table_name");
         $tableCheck->execute([":table_name" => $table]);
 
         if ($tableCheck->fetch(PDO::FETCH_NUM)) {

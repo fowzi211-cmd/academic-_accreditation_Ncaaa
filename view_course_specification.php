@@ -33,7 +33,7 @@ function showText($text) {
 
 function tableExists($conn, $tableName) {
     try {
-        $stmt = $conn->prepare("SHOW TABLES LIKE :table_name");
+        $stmt = $conn->prepare("SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = :table_name");
         $stmt->execute([":table_name" => $tableName]);
         return $stmt->fetch(PDO::FETCH_NUM) ? true : false;
     } catch (Exception $e) {
@@ -47,8 +47,8 @@ function columnExists($conn, $tableName, $columnName) {
             return false;
         }
 
-        $stmt = $conn->prepare("SHOW COLUMNS FROM `$tableName` LIKE :column_name");
-        $stmt->execute([":column_name" => $columnName]);
+        $stmt = $conn->prepare("SELECT COLUMN_NAME FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = :table_name AND COLUMN_NAME = :column_name");
+        $stmt->execute([":table_name" => $tableName, ":column_name" => $columnName]);
         return $stmt->fetch(PDO::FETCH_ASSOC) ? true : false;
     } catch (Exception $e) {
         return false;

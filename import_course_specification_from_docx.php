@@ -1,4 +1,6 @@
 <?php
+use QualitySystem\Support\CourseSpecificationDocx;
+
 ini_set('display_errors', 1);
 ini_set('display_startup_errors', 1);
 error_reporting(E_ALL);
@@ -164,69 +166,7 @@ function extractDocxText($filePath) {
 }
 
 function extractDocxTables($filePath) {
-    $xml = getDocxXml($filePath, "word/document.xml");
-
-    $dom = new DOMDocument();
-    libxml_use_internal_errors(true);
-    $dom->loadXML($xml);
-    libxml_clear_errors();
-
-    $xpath = new DOMXPath($dom);
-    $xpath->registerNamespace("w", "http://schemas.openxmlformats.org/wordprocessingml/2006/main");
-
-    $tables = [];
-    $tblNodes = $xpath->query("//w:tbl");
-
-    foreach ($tblNodes as $tbl) {
-        $table = [];
-        $rowNodes = $xpath->query("./w:tr", $tbl);
-
-        foreach ($rowNodes as $tr) {
-            $row = [];
-            $cellNodes = $xpath->query("./w:tc", $tr);
-
-            foreach ($cellNodes as $tc) {
-                $paragraphs = [];
-                $pNodes = $xpath->query(".//w:p", $tc);
-
-                foreach ($pNodes as $p) {
-                    $parts = [];
-                    $texts = $xpath->query(".//w:t", $p);
-
-                    foreach ($texts as $t) {
-                        $parts[] = $t->nodeValue;
-                    }
-
-                    $line = normalizeLineText(implode("", $parts));
-
-                    if ($line !== "") {
-                        $paragraphs[] = $line;
-                    }
-                }
-
-                $row[] = cleanText(implode("\n", $paragraphs));
-            }
-
-            $hasValue = false;
-
-            foreach ($row as $cell) {
-                if (trim($cell) !== "") {
-                    $hasValue = true;
-                    break;
-                }
-            }
-
-            if ($hasValue) {
-                $table[] = $row;
-            }
-        }
-
-        if (count($table) > 0) {
-            $tables[] = $table;
-        }
-    }
-
-    return $tables;
+    return CourseSpecificationDocx::tables(getDocxXml($filePath, "word/document.xml"));
 }
 
 function findValueAfterLabel($text, $label) {
@@ -412,8 +352,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                         foreach ($identityTable as $row) {
                             $cell = trim((string)($row[0] ?? ""));
 
-                            if (stripos($cell, "Course Title:") !== false) {
-                                $courseTitle = trim(substr($cell, stripos($cell, "Course Title:") + strlen("Course Title:")));
+                            if (preg_match('/^Course Title\s*:?\s*(.+)$/is', $cell, $titleMatch)) {
+                                $courseTitle = trim($titleMatch[1]);
                             } elseif (stripos($cell, "Course Code:") !== false) {
                                 $detectedCode = trim(substr($cell, stripos($cell, "Course Code:") + strlen("Course Code:")));
                                 if ($courseCode === "") {
@@ -434,55 +374,17 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                             }
                         }
 
-                        $creditHours = 0;
-                        $theoreticalHours = 0;
-                        $levelYear = "";
-                        $courseTypeScope = "";
-                        $requirementType = "";
-                        $generalDescription = "";
-                        $preReq = "";
-                        $coReq = "";
-                        $objectives = "";
-
-                        if (isset($generalTable[0][0])) {
-                            $creditHours = numberFromText($generalTable[0][0]);
-                        }
-
-                        if (isset($generalTable[1][0])) {
-                            $theoreticalHours = numberFromText($generalTable[1][0]);
-                        }
-
-                        if (isset($generalTable[3])) {
-                            foreach ($generalTable[3] as $cell) {
-                                if (strpos($cell, "☒") !== false) {
-                                    $courseTypeScope = str_replace("☒", "", $cell);
-                                    $courseTypeScope = trim($courseTypeScope);
-                                }
-                            }
-                        }
-
-                        if (isset($generalTable[4])) {
-                            foreach ($generalTable[4] as $cell) {
-                                if (strpos($cell, "☒") !== false) {
-                                    $requirementType = str_replace("☒", "", $cell);
-                                    $requirementType = trim($requirementType);
-                                }
-                            }
-                        }
-
-                        if (isset($generalTable[5][0])) {
-                            $line = $generalTable[5][0];
-                            if (preg_match('/\((.*?)\)/', $line, $m)) {
-                                $levelYear = trim($m[1]);
-                            } else {
-                                $levelYear = trim($line);
-                            }
-                        }
-
-                        $generalDescription = $generalTable[7][0] ?? "";
-                        $preReq = $generalTable[9][0] ?? "";
-                        $coReq = $generalTable[11][0] ?? "";
-                        $objectives = $generalTable[13][0] ?? "";
+                        $general = CourseSpecificationDocx::general($generalTable);
+                        $creditHours = $general["credit_hours"];
+                        $theoreticalHours = $general["theoretical_hours"];
+                        $practicalHours = $general["practical_hours"];
+                        $levelYear = $general["level"];
+                        $courseTypeScope = $general["scope"];
+                        $requirementType = $general["requirement"];
+                        $generalDescription = $general["description"];
+                        $preReq = $general["prerequisites"];
+                        $coReq = $general["corequisites"];
+                        $objectives = $general["objectives"];
 
                         $contactLectures = 0;
                         $contactLab = 0;
@@ -496,7 +398,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                             $activity = strtolower(trim($row[1]));
                             $hours = numberFromText($row[2]);
 
-                            if (strpos($activity, "lectures") !== false) {
+                            if (strpos($activity, "lectures") !== false || $activity === "traditional classroom") {
                                 $contactLectures = $hours;
                             } elseif (strpos($activity, "laboratory") !== false || strpos($activity, "studio") !== false) {
                                 $contactLab = $hours;
@@ -506,8 +408,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                                 $contactTutorial = $hours;
                             } elseif (strpos($activity, "others") !== false) {
                                 $contactOthers = $hours;
-                            } elseif (strtolower(trim($row[0])) === "total") {
-                                $contactTotal = numberFromText($row[1]);
+                            } elseif (strtolower(trim($row[0])) === "total" || $activity === "total") {
+                                $contactTotal = numberFromText($activity === "total" ? $row[2] : $row[1]);
                             }
                         }
 
@@ -1129,6 +1031,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
                             $approvalInserted++;
                         }
+
+                        CourseSpecificationDocx::syncOlderFields($conn, (int)$courseSpecificationId, $practicalHours);
 
                         logActivitySafe(
                             $conn,
