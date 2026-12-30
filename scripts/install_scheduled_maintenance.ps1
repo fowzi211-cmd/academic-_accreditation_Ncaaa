@@ -10,7 +10,7 @@ $logAction = New-ScheduledTaskAction -Execute $powerShell -Argument '-NoProfile 
 $logTrigger = New-ScheduledTaskTrigger -Daily -At '03:00'
 $healthAction = New-ScheduledTaskAction -Execute $powerShell -Argument '-NoProfile -ExecutionPolicy Bypass -File "C:\quality_system\scripts\monitor_health.ps1"'
 $healthTrigger = New-ScheduledTaskTrigger -Once -At (Get-Date).AddMinutes(1) -RepetitionInterval (New-TimeSpan -Minutes 5)
-$settings = New-ScheduledTaskSettingsSet -StartWhenAvailable -DontStopIfGoingOnBatteries
+$settings = New-ScheduledTaskSettingsSet -StartWhenAvailable -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
 Register-ScheduledTask -TaskName "$TaskPrefix-DatabaseBackup" -Action $backupAction -Trigger $backupTrigger -Settings $settings -User 'SYSTEM' -RunLevel Highest -Force | Out-Null
 Register-ScheduledTask -TaskName "$TaskPrefix-LogRotation" -Action $logAction -Trigger $logTrigger -Settings $settings -User 'SYSTEM' -RunLevel Highest -Force | Out-Null
 Register-ScheduledTask -TaskName "$TaskPrefix-HealthMonitor" -Action $healthAction -Trigger $healthTrigger -Settings $settings -User 'SYSTEM' -RunLevel Highest -Force | Out-Null
