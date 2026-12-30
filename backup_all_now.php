@@ -25,21 +25,9 @@ $dbPass = $databaseConfig['password'];
 $dbHost = $databaseConfig['host'];
 $dbPort = $databaseConfig['port'];
 
-$projectDir = __DIR__;
 $backupDir = ensureStorageDirectory('backups');
 
 $mysqldumpPath = "C:\\xampp\\mysql\\bin\\mysqldump.exe";
-
-$excludeFolders = [
-    "backups",
-    ".git",
-    "vendor",
-    "node_modules"
-];
-
-$excludeExtensions = [
-    "zip"
-];
 
 // ===============================
 // Helper functions
@@ -72,25 +60,6 @@ function logActivitySafe($action, $module, $recordId, $description) {
     if (isset($conn) && function_exists("logActivity")) {
         logActivity($conn, $action, $module, $recordId, $description);
     }
-}
-
-function shouldExcludePath($filePath, $projectDir, $excludeFolders, $excludeExtensions) {
-    $relativePath = str_replace($projectDir . DIRECTORY_SEPARATOR, "", $filePath);
-    $relativePath = str_replace("\\", "/", $relativePath);
-
-    foreach ($excludeFolders as $folder) {
-        if ($relativePath === $folder || strpos($relativePath, $folder . "/") === 0) {
-            return true;
-        }
-    }
-
-    $extension = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
-
-    if (in_array($extension, $excludeExtensions, true)) {
-        return true;
-    }
-
-    return false;
 }
 
 function runDatabaseBackup($dbHost, $dbPort, $dbUser, $dbPass, $dbName, $mysqldumpPath, $backupDir, &$error) {
@@ -136,63 +105,15 @@ function runDatabaseBackup($dbHost, $dbPort, $dbUser, $dbPass, $dbName, $mysqldu
     return "";
 }
 
-function runFilesBackup($projectDir, $backupDir, $excludeFolders, $excludeExtensions, &$error) {
-    if (!class_exists("ZipArchive")) {
-        $error = "PHP ZipArchive is not enabled.";
+function runFilesBackup($backupDir, &$error) {
+    try {
+        set_time_limit(600);
+        return (new \QualitySystem\Support\DocumentBackup(storageRoot(), $backupDir))->run()["file"];
+    } catch (Throwable $exception) {
+        error_log("Documents backup failed: " . $exception->getMessage());
+        $error = "Documents backup failed: " . $exception->getMessage();
         return "";
     }
-
-    $timestamp = date("Y-m-d_H-i-s");
-    $backupFile = $backupDir . DIRECTORY_SEPARATOR . "quality_system_files_backup_" . $timestamp . ".zip";
-
-    $zip = new ZipArchive();
-
-    if ($zip->open($backupFile, ZipArchive::CREATE | ZipArchive::OVERWRITE) !== true) {
-        $error = "Could not create ZIP file backup.";
-        return "";
-    }
-
-    $filesAdded = 0;
-
-    $iterator = new RecursiveIteratorIterator(
-        new RecursiveDirectoryIterator($projectDir, RecursiveDirectoryIterator::SKIP_DOTS),
-        RecursiveIteratorIterator::SELF_FIRST
-    );
-
-    foreach ($iterator as $file) {
-        $filePath = $file->getRealPath();
-
-        if ($filePath === false) {
-            continue;
-        }
-
-        if (shouldExcludePath($filePath, $projectDir, $excludeFolders, $excludeExtensions)) {
-            continue;
-        }
-
-        $relativePath = str_replace($projectDir . DIRECTORY_SEPARATOR, "", $filePath);
-        $relativePath = str_replace("\\", "/", $relativePath);
-
-        if ($file->isDir()) {
-            $zip->addEmptyDir($relativePath);
-        } elseif ($file->isFile()) {
-            $zip->addFile($filePath, $relativePath);
-            $filesAdded++;
-        }
-    }
-
-    $zip->close();
-
-    if (file_exists($backupFile) && filesize($backupFile) > 0) {
-        return $backupFile;
-    }
-
-    if (file_exists($backupFile)) {
-        @unlink($backupFile);
-    }
-
-    $error = "File backup failed or ZIP file is empty.";
-    return "";
 }
 
 // ===============================
@@ -222,10 +143,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["run_backup_all"])) {
         );
 
         $fileBackupFile = runFilesBackup(
-            $projectDir,
             $backupDir,
-            $excludeFolders,
-            $excludeExtensions,
             $fileError
         );
 
@@ -269,7 +187,7 @@ if (is_dir($backupDir)) {
     $files = glob($backupDir . DIRECTORY_SEPARATOR . "*");
 
     if ($files !== false) {
-        rsort($files);
+        sortNewestFirst($files);
 
         foreach ($files as $file) {
             if (is_file($file)) {
@@ -349,7 +267,7 @@ if (is_dir($backupDir)) {
 
     <div class="page-header">
         <h1>Combined Backup</h1>
-        <p>Create both database backup and project files backup from one page.</p>
+        <p>Create both database backup and stored documents backup from one page.</p>
     </div>
 
     <div class="actions">
@@ -391,9 +309,9 @@ if (is_dir($backupDir)) {
         <br>
         1. Database SQL backup.
         <br>
-        2. Project files ZIP backup.
+        2. Stored documents ZIP backup. If no document has changed, the last ZIP is kept as the current one.
         <br>
-        The backups folder is excluded from the ZIP to avoid nesting backups inside backups.
+        Program code and configuration are not included.
     </div>
 
     <div class="panel">
@@ -406,8 +324,8 @@ if (is_dir($backupDir)) {
             </tr>
 
             <tr>
-                <th>Project Folder</th>
-                <td><?php echo safeText($projectDir); ?></td>
+                <th>Documents Folder</th>
+                <td><?php echo safeText(storageRoot()); ?></td>
             </tr>
 
             <tr>
@@ -428,7 +346,7 @@ if (is_dir($backupDir)) {
             <button type="submit"
                     name="run_backup_all"
                     class="btn"
-                    onclick="return confirm('Create database and project files backups now?');">
+                    onclick="return confirm('Create database and documents backups now?');">
                 Run Combined Backup Now
             </button>
         </form>

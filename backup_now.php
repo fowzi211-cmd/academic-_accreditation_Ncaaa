@@ -125,7 +125,7 @@ if (is_dir($backupDir)) {
     $files = glob($backupDir . DIRECTORY_SEPARATOR . "*.sql");
 
     if ($files !== false) {
-        rsort($files);
+        sortNewestFirst($files);
 
         foreach ($files as $file) {
             $backupFiles[] = [

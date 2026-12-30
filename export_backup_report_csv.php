@@ -6,7 +6,7 @@ requireRole(["Admin", "Quality Coordinator"]);
 
 $backupDir = ensureStorageDirectory('backups');
 $maxBackupAgeDays = 7;
-$maxBackupFolderSizeMB = 1024;
+$maxBackupFolderSizeMB = 5120; // 5 GB warning limit
 
 function formatBytesPlain($bytes) {
     $bytes = (int)$bytes;
@@ -65,7 +65,7 @@ if ($folderExists) {
     $files = glob($backupDir . DIRECTORY_SEPARATOR . "*");
 
     if ($files !== false) {
-        rsort($files);
+        sortNewestFirst($files);
 
         foreach ($files as $file) {
             if (!is_file($file)) {

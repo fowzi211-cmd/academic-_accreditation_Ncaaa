@@ -166,7 +166,7 @@ if (is_dir($backupDir)) {
     $files = glob($backupDir . DIRECTORY_SEPARATOR . "*");
 
     if ($files !== false) {
-        rsort($files);
+        sortNewestFirst($files);
 
         foreach ($files as $file) {
             if (!is_file($file)) {
