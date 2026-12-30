@@ -16,19 +16,7 @@ $backupFile = "";
 // ===============================
 // Settings
 // ===============================
-$projectDir = __DIR__;
 $backupDir = ensureStorageDirectory('backups');
-
-$excludeFolders = [
-    "backups",
-    ".git",
-    "vendor",
-    "node_modules"
-];
-
-$excludeExtensions = [
-    "zip"
-];
 
 // ===============================
 // Helper functions
@@ -63,97 +51,22 @@ function logActivitySafe($action, $module, $recordId, $description) {
     }
 }
 
-function shouldExcludePath($filePath, $projectDir, $excludeFolders, $excludeExtensions) {
-    $relativePath = str_replace($projectDir . DIRECTORY_SEPARATOR, "", $filePath);
-    $relativePath = str_replace("\\", "/", $relativePath);
-
-    foreach ($excludeFolders as $folder) {
-        if ($relativePath === $folder || strpos($relativePath, $folder . "/") === 0) {
-            return true;
-        }
-    }
-
-    $extension = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
-
-    if (in_array($extension, $excludeExtensions, true)) {
-        return true;
-    }
-
-    return false;
-}
-
 // ===============================
 // Handle backup request
 // ===============================
 if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["run_file_backup"])) {
 
-    if (!class_exists("ZipArchive")) {
-        $error = "PHP ZipArchive is not enabled. Enable the PHP zip extension first.";
-    }
-
-    if ($error === "" && !is_dir($backupDir)) {
-        if (!mkdir($backupDir, 0777, true)) {
-            $error = "Failed to create backup folder: " . $backupDir;
-        }
-    }
-
-    if ($error === "") {
-        $timestamp = date("Y-m-d_H-i-s");
-        $backupFile = $backupDir . DIRECTORY_SEPARATOR . "quality_system_files_backup_" . $timestamp . ".zip";
-
-        $zip = new ZipArchive();
-
-        if ($zip->open($backupFile, ZipArchive::CREATE | ZipArchive::OVERWRITE) !== true) {
-            $error = "Could not create ZIP backup file.";
-        } else {
-            $filesAdded = 0;
-
-            $iterator = new RecursiveIteratorIterator(
-                new RecursiveDirectoryIterator($projectDir, RecursiveDirectoryIterator::SKIP_DOTS),
-                RecursiveIteratorIterator::SELF_FIRST
-            );
-
-            foreach ($iterator as $file) {
-                $filePath = $file->getRealPath();
-
-                if ($filePath === false) {
-                    continue;
-                }
-
-                if (shouldExcludePath($filePath, $projectDir, $excludeFolders, $excludeExtensions)) {
-                    continue;
-                }
-
-                $relativePath = str_replace($projectDir . DIRECTORY_SEPARATOR, "", $filePath);
-                $relativePath = str_replace("\\", "/", $relativePath);
-
-                if ($file->isDir()) {
-                    $zip->addEmptyDir($relativePath);
-                } elseif ($file->isFile()) {
-                    $zip->addFile($filePath, $relativePath);
-                    $filesAdded++;
-                }
-            }
-
-            $zip->close();
-
-            if (file_exists($backupFile) && filesize($backupFile) > 0) {
-                $message = "File backup created successfully. Files added: " . $filesAdded;
-
-                logActivitySafe(
-                    "Create",
-                    "File Backup",
-                    0,
-                    "Manual file backup created: " . basename($backupFile)
-                );
-            } else {
-                $error = "File backup failed or ZIP file is empty.";
-
-                if (file_exists($backupFile)) {
-                    @unlink($backupFile);
-                }
-            }
-        }
+    try {
+        set_time_limit(600);
+        $result = (new \QualitySystem\Support\DocumentBackup(storageRoot(), $backupDir))->run();
+        $backupFile = $result["file"];
+        $message = $result["created"]
+            ? "Documents backup created. Documents: " . $result["documents"]
+            : "Nothing has changed since the last backup, which is still complete. Documents: " . $result["documents"];
+        logActivitySafe("Create", "File Backup", 0, "Documents backup checked: " . basename($backupFile));
+    } catch (Throwable $exception) {
+        error_log("Documents backup failed: " . $exception->getMessage());
+        $error = "The documents backup failed: " . $exception->getMessage();
     }
 }
 
@@ -163,10 +76,10 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["run_file_backup"])) {
 $fileBackups = [];
 
 if (is_dir($backupDir)) {
-    $files = glob($backupDir . DIRECTORY_SEPARATOR . "quality_system_files_backup_*.zip");
+    $files = glob($backupDir . DIRECTORY_SEPARATOR . "*.zip");
 
     if ($files !== false) {
-        rsort($files);
+        sortNewestFirst($files);
 
         foreach ($files as $file) {
             $fileBackups[] = [
@@ -183,7 +96,7 @@ if (is_dir($backupDir)) {
 <html>
 <head>
     <meta charset="UTF-8">
-    <title>Manual Files Backup</title>
+    <title>Documents Backup</title>
     <link rel="stylesheet" href="assets/style.css">
 
     <style>
@@ -243,8 +156,8 @@ if (is_dir($backupDir)) {
 <div class="container">
 
     <div class="page-header">
-        <h1>Manual Files Backup</h1>
-        <p>Create a ZIP backup of the Quality System project files.</p>
+        <h1>Documents Backup</h1>
+        <p>Create a ZIP backup of all stored documents.</p>
     </div>
 
     <div class="actions">
@@ -274,20 +187,21 @@ if (is_dir($backupDir)) {
     <?php endif; ?>
 
     <div class="warning-box">
-        <strong>Important:</strong> This backs up project files into a ZIP file.
-        It excludes the <strong>backups</strong> folder to avoid copying old backups inside new backups.
+        <strong>What is included:</strong> every stored document, such as evidence, course specifications,
+        manuals and policies. The system does this by itself every night after the database backup.
         <br>
-        You should still keep the stable external backup:
-        <strong>C:\quality_system_v11_working</strong>
+        Program code and configuration are not included. Keep the installation package and the configuration folder separately.
+        <br>
+        Copy backups to another device regularly: a disk failure would lose both the documents and the backups on it.
     </div>
 
     <div class="panel">
-        <h2>Create Files Backup Now</h2>
+        <h2>Back Up Documents Now</h2>
 
         <table>
             <tr>
-                <th>Project Folder</th>
-                <td><?php echo safeText($projectDir); ?></td>
+                <th>Documents Folder</th>
+                <td><?php echo safeText(storageRoot()); ?></td>
             </tr>
 
             <tr>
@@ -297,12 +211,7 @@ if (is_dir($backupDir)) {
 
             <tr>
                 <th>Backup Type</th>
-                <td>ZIP archive of project files</td>
-            </tr>
-
-            <tr>
-                <th>Excluded Folders</th>
-                <td><?php echo safeText(implode(", ", $excludeFolders)); ?></td>
+                <td>ZIP archive of stored documents</td>
             </tr>
         </table>
 
@@ -313,8 +222,8 @@ if (is_dir($backupDir)) {
             <button type="submit"
                     name="run_file_backup"
                     class="btn"
-                    onclick="return confirm('Create a manual project files backup now?');">
-                Run Files Backup Now
+                    onclick="return confirm('Back up all stored documents now?');">
+                Run Documents Backup Now
             </button>
         </form>
     </div>

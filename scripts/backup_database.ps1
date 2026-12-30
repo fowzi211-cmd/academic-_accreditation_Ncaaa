@@ -18,4 +18,7 @@ try {
 } finally { Remove-Item Env:MYSQL_PWD -ErrorAction SilentlyContinue }
 $hash = (Get-FileHash -LiteralPath $target -Algorithm SHA256).Hash
 Set-Content -LiteralPath "$target.sha256" -Value "$hash  $([IO.Path]::GetFileName($target))" -Encoding ascii
+# The documents follow the database, so that both copies are from the same night.
+& $php 'C:\quality_system\scripts\backup_documents.php' $OutputDirectory | Out-Null
+if ($LASTEXITCODE -ne 0) { throw "The database backup was saved to $target, but the documents backup failed. See C:\quality_system_storage\logs\documents-backup.log" }
 Write-Output $target

@@ -81,7 +81,7 @@ function getLatestBackupFile($backupDir, $extension) {
         return null;
     }
 
-    rsort($files);
+    sortNewestFirst($files);
 
     return $files[0];
 }

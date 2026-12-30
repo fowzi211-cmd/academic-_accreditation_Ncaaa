@@ -95,3 +95,13 @@ function safeDownloadName(string $name): string
     $name = preg_replace('/[\x00-\x1F\x7F"\\\\\/]+/u', '_', $name) ?: 'download';
     return mb_substr($name, 0, 180);
 }
+
+/**
+ * Backup names come in several styles, so the newest is found by time and not by name.
+ *
+ * @param list<string> $files
+ */
+function sortNewestFirst(array &$files): void
+{
+    usort($files, static fn(string $a, string $b): int => [(int)filemtime($b), $b] <=> [(int)filemtime($a), $a]);
+}

@@ -11,7 +11,6 @@ requireRole(["Admin", "Quality Coordinator"]);
 // ===============================
 // Settings
 // ===============================
-$projectDir = __DIR__;
 $backupDir = ensureStorageDirectory('backups');
 $dbName = "quality_system";
 
@@ -51,12 +50,12 @@ if (is_dir($backupDir)) {
     $zipFiles = glob($backupDir . DIRECTORY_SEPARATOR . "*.zip");
 
     if ($sqlFiles !== false && count($sqlFiles) > 0) {
-        rsort($sqlFiles);
+        sortNewestFirst($sqlFiles);
         $latestDatabaseBackup = $sqlFiles[0];
     }
 
     if ($zipFiles !== false && count($zipFiles) > 0) {
-        rsort($zipFiles);
+        sortNewestFirst($zipFiles);
         $latestFilesBackup = $zipFiles[0];
     }
 }
@@ -172,8 +171,8 @@ if (is_dir($backupDir)) {
 
         <table>
             <tr>
-                <th>Project Folder</th>
-                <td><?php echo safeText($projectDir); ?></td>
+                <th>Documents Folder</th>
+                <td><?php echo safeText(storageRoot()); ?></td>
             </tr>
 
             <tr>
@@ -230,7 +229,7 @@ if (is_dir($backupDir)) {
             <li>Close unnecessary browser tabs using the system.</li>
             <li>Know exactly which backup file you want to restore.</li>
             <li>Confirm whether you are restoring the database only, files only, or both.</li>
-            <li>Keep an external copy of important backups outside <strong>C:\quality_system</strong>.</li>
+            <li>Keep an external copy of important backups on another device.</li>
         </ol>
     </div>
 
@@ -241,17 +240,17 @@ if (is_dir($backupDir)) {
 
         <h3>Step 1: Open PowerShell</h3>
 
-        <div class="code-box">cd C:\quality_system</div>
+        <div class="code-box">cd "<?php echo safeText($backupDir); ?>"</div>
 
         <h3>Step 2: Restore using mysql</h3>
 
         <p>Replace the file name with the actual `.sql` backup file you want to restore.</p>
 
-        <div class="code-box">mysql -u root -p quality_system &lt; backups\YOUR_DATABASE_BACKUP_FILE.sql</div>
+        <div class="code-box">cmd /c "mysql -u root -p quality_system &lt; YOUR_DATABASE_BACKUP_FILE.sql"</div>
 
         <p>Example:</p>
 
-        <div class="code-box">mysql -u root -p quality_system &lt; backups\quality_system_database_backup_2026-05-24_14-30-00.sql</div>
+        <div class="code-box">cmd /c "mysql -u root -p quality_system &lt; quality_system-20261229-020000.sql"</div>
 
         <h3>Step 3: Enter MySQL password</h3>
 
@@ -259,11 +258,7 @@ if (is_dir($backupDir)) {
 
         <h3>Step 4: Test the system</h3>
 
-        <div class="code-box">php -S localhost:8000</div>
-
-        <p>Then open:</p>
-
-        <div class="code-box">http://localhost:8000/health_check.php</div>
+        <p>Open <strong>Health Check</strong> and confirm that every check passes.</p>
     </div>
 
     <div class="panel">
@@ -276,50 +271,47 @@ if (is_dir($backupDir)) {
         <p>Then inside MySQL:</p>
 
         <div class="code-box">USE quality_system;
-SOURCE C:/quality_system/backups/YOUR_DATABASE_BACKUP_FILE.sql;</div>
+SOURCE <?php echo safeText(str_replace("\\", "/", $backupDir)); ?>/YOUR_DATABASE_BACKUP_FILE.sql;</div>
 
         <p>Use forward slashes `/` inside the MySQL `SOURCE` command.</p>
     </div>
 
     <div class="panel">
-        <h2>Restore Project Files Backup (.zip)</h2>
+        <h2>Restore Documents Backup (.zip)</h2>
 
-        <p>Use this when you want to restore PHP files, uploaded files, CSS, and local project assets.</p>
+        <p>Use this when stored documents are lost or damaged. The names start with <strong>quality_system_documents_backup_</strong>.</p>
 
         <ol>
-            <li>Stop the PHP local server using <strong>Ctrl + C</strong>.</li>
-            <li>Go to <strong>C:\quality_system</strong>.</li>
-            <li>Copy the current folder somewhere safe before overwriting files.</li>
-            <li>Open the selected ZIP backup from <strong>C:\quality_system\backups</strong>.</li>
-            <li>Extract the ZIP contents into <strong>C:\quality_system</strong>.</li>
-            <li>Allow overwrite only if you are sure this is the correct backup.</li>
-            <li>Restart the server:</li>
+            <li>Stop the web service.</li>
+            <li>Copy the current documents folder somewhere safe.</li>
+            <li>Check the ZIP against the <strong>.sha256</strong> file next to it. The two values must be the same:</li>
         </ol>
 
-        <div class="code-box">cd C:\quality_system
-php -S localhost:8000</div>
+        <div class="code-box">Get-FileHash "<?php echo safeText($backupDir); ?>\YOUR_DOCUMENTS_BACKUP_FILE.zip"</div>
 
-        <p>Then test:</p>
+        <ol start="4">
+            <li>Extract the ZIP into the documents folder:</li>
+        </ol>
 
-        <div class="code-box">http://localhost:8000/health_check.php</div>
+        <div class="code-box">Expand-Archive "<?php echo safeText($backupDir); ?>\YOUR_DOCUMENTS_BACKUP_FILE.zip" -DestinationPath "<?php echo safeText(storageRoot()); ?>" -Force</div>
+
+        <ol start="5">
+            <li>Start the web service, then open a few documents from the system.</li>
+        </ol>
+
+        <p>Older files named <strong>quality_system_files_backup_</strong> hold program code from before documents moved to their own folder. Do not extract them over the system.</p>
     </div>
 
     <div class="panel">
-        <h2>Full Restore: Database + Files</h2>
+        <h2>Full Restore: Database + Documents</h2>
 
         <ol>
-            <li>Stop the PHP server.</li>
-            <li>Restore files ZIP first.</li>
-            <li>Restore database SQL second.</li>
-            <li>Restart PHP server.</li>
-            <li>Run Health Check.</li>
-            <li>Open main pages and verify login, tasks, evidence, course reports, and backups.</li>
+            <li>Use a database backup and a documents backup from the same night.</li>
+            <li>Stop the web service.</li>
+            <li>Restore the documents first, then the database.</li>
+            <li>Start the web service and run Health Check.</li>
+            <li>Verify login, tasks, evidence, course reports, and that documents open.</li>
         </ol>
-
-        <div class="code-box">cd C:\quality_system
-php -S localhost:8000</div>
-
-        <div class="code-box">http://localhost:8000/health_check.php</div>
     </div>
 
     <div class="success-box">
