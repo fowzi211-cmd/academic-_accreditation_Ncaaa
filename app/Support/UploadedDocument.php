@@ -30,6 +30,14 @@ final class UploadedDocument
         return ['name' => safeDownloadName((string)$file['name']), 'key' => $folder . '/' . $name, 'sha256' => (string)hash_file('sha256', $target), 'mime' => $mime, 'size' => (int)filesize($target)];
     }
 
+    /** Makes an independent copy of a stored file and returns its key. */
+    public static function copy(string $key, string $folder): string
+    {
+        $name = bin2hex(random_bytes(24)) . '.' . pathinfo($key, PATHINFO_EXTENSION);
+        if (!copy(storagePath($key), ensureStorageDirectory($folder) . DIRECTORY_SEPARATOR . $name)) throw new RuntimeException('The file could not be copied.');
+        return $folder . '/' . $name;
+    }
+
     public static function remove(string $key): void
     {
         $path = storagePath($key);

@@ -9,6 +9,7 @@ require_once dirname(__DIR__, 2) . '/storage.php';
 
 use PDO;
 use QualitySystem\Domain\Requirement\RequirementRules;
+use QualitySystem\Repositories\ActivityRepository;
 use QualitySystem\Repositories\GovernedDocumentRepository;
 use QualitySystem\Repositories\RequirementRepository;
 use QualitySystem\Security\PermissionMatrix;
@@ -127,9 +128,11 @@ final class RequirementController
         $contribute = RequirementService::mayContribute($this->role, $this->userId, $row);
         $files = [];
         foreach ($row['links'] as $link) if ($link['evidence_item_id'] !== null) $files[(int)$link['id']] = $this->repo->files((int)$link['evidence_item_id']);
+        $period = $row['frequency'] === 'annual' && $this->cycle !== null ? [$this->cycle['starts_on'], $this->cycle['ends_on']] : null;
+        $activities = $contribute ? array_filter((new ActivityRepository($this->pdo))->all($this->program, $period, null, ['criterion' => (int)$row['substandard_id']]), static fn(array $a): bool => $a['state'] === 'new') : [];
         $documents = $contribute && $row['kind'] === 'doc' ? array_filter((new GovernedDocumentRepository($this->pdo))->all($this->role, $this->userId), fn(array $d): bool => $d['status'] === 'Active' && ($d['program_specification_id'] === null || (int)$d['program_specification_id'] === $this->program)) : [];
-        $this->render('view', ['row' => $row, 'files' => $files, 'problems' => $problems, 'canContribute' => $contribute, 'documents' => $documents, 'evidence' => $contribute ? $this->repo->evidenceChoices() : [],
-            'users' => $this->can('plan') ? $this->repo->users() : [], 'canReview' => $this->can('review'), 'ownEvidence' => in_array($this->userId, array_map('intval', array_column($row['links'], 'added_by_user_id')), true), 'input' => $problems ? $_POST : []]);
+        $this->render('view', ['row' => $row, 'files' => $files, 'activities' => $activities, 'problems' => $problems, 'canContribute' => $contribute, 'documents' => $documents, 'evidence' => $contribute ? $this->repo->evidenceChoices() : [],
+            'users' => $this->can('plan') ? $this->repo->users() : [], 'canReview' => $this->can('review'), 'ownEvidence' => RequirementService::isOwnProof($this->userId, $row), 'input' => $problems ? $_POST : []]);
     }
 
     private function setup(array $problems = [], ?string $notice = null): void

@@ -1,0 +1,1 @@
+<p class="doc-note" role="status"><?= $t('activity_saved') ?> <a href="/activities/<?= (int)$saved['id'] ?>"><bdi><?= $h($saved['title']) ?></bdi></a><?= (int)$saved['file_count'] === 0 ? ' · ' . $t('add_file_later') : '' ?></p>

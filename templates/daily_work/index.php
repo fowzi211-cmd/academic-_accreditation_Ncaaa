@@ -7,7 +7,8 @@ $when = static function (?int $days) use ($t): string {
 };
 $empty = array_sum(array_map('count', $work['sections'])) === 0;
 ?>
-<header class="doc-header"><div><h1><?= $t('daily_work') ?></h1><p><bdi><?= date('Y-m-d') ?></bdi> · <?= $t('daily_work_intro') ?></p></div></header>
+<header class="doc-header"><div><h1><?= $t('daily_work') ?></h1><p><bdi><?= date('Y-m-d') ?></bdi> · <?= $t('daily_work_intro') ?></p></div><?php if ($form !== null): ?><div class="doc-actions"><a class="btn" href="#record"><?= $t('record_activity') ?></a></div><?php endif; ?></header>
+<?php if ($saved) require dirname(__DIR__) . '/activities/_saved.php'; ?>
 <nav class="doc-counts" aria-label="<?= $t('summary') ?>"><?php foreach ($work['sections'] as $key => $items): ?><a href="#<?= $key ?>" class="<?= $key === 'late' && $items ? 'is-late' : '' ?>"><strong><?= count($items) ?></strong><span><?= $t("daily_$key") ?></span></a><?php endforeach; ?></nav>
 <?php if ($empty): ?><p class="doc-empty"><?= $t('daily_nothing') ?></p><?php endif; ?>
 <?php foreach ($work['sections'] as $key => $items): if (!$items) continue; ?>
@@ -16,6 +17,7 @@ $empty = array_sum(array_map('count', $work['sections'])) === 0;
 <?php if ($item['due'] !== null): ?><span class="daily-due<?= $key === 'late' ? ' is-late' : '' ?>"><?= $when($item['days']) ?><small><bdi><?= $h($item['due']) ?></bdi></small></span><?php endif; ?></li><?php endforeach; ?></ul></section>
 <?php endforeach; ?>
 <?php if ($work['later']): ?><p class="doc-hint"><?= $t('daily_later', ['count' => $work['later']]) ?></p><?php endif; ?>
+<?php if ($form !== null) { $input = []; $from = 'today'; require dirname(__DIR__) . '/activities/_quick.php'; } ?>
 <?php if ($team !== null): ?><section class="doc-section" id="team"><h2><?= $t('team') ?></h2>
 <?php if ($team['unready']): ?><p class="doc-note"><?= $t('team_unready') ?> <a href="/requirements/setup"><?= $t('setup') ?></a></p><?php endif; ?>
 <?php foreach ($team['unassigned'] as $gap): ?><p class="doc-note"><a href="<?= $h($gap['link']) ?>"><?= $t('unassigned_' . $gap['kind'], ['count' => $gap['count']]) ?></a><?= $gap['name'] !== '' ? ' · <bdi>' . $h($gap['name']) . '</bdi>' : '' ?></p><?php endforeach; ?>
