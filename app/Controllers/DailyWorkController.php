@@ -7,7 +7,9 @@ namespace QualitySystem\Controllers;
 require_once dirname(__DIR__, 2) . '/security.php';
 
 use PDO;
+use QualitySystem\Repositories\ActivityRepository;
 use QualitySystem\Security\PermissionMatrix;
+use QualitySystem\Services\ActivityService;
 use QualitySystem\Services\DailyWorkService;
 use QualitySystem\Support\Translator;
 
@@ -41,6 +43,10 @@ final class DailyWorkController
         }
         $work = $service->mine();
         $team = PermissionMatrix::allows($role, 'daily_work', 'team') ? $service->team() : null;
+        $activities = new ActivityService($this->pdo, $role, (int)($_SESSION['user_id'] ?? 0), '');
+        $form = $activities->form();
+        $saved = is_string($_GET['saved'] ?? null) ? (new ActivityRepository($this->pdo))->find((int)$_GET['saved']) : null;
+        if ($saved !== null && !$activities->isAuthor($saved)) $saved = null;
         $homePath = '/today';
         require $this->root . '/templates/daily_work/index.php';
     }

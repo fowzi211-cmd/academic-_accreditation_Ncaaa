@@ -30,7 +30,7 @@ final class DailyWorkService
     /** @return array{sections:array<string,list<array>>, later:int, urgent:int} */
     public function mine(?string $today = null): array
     {
-        $work = DailyWork::arrange([...$this->requirementItems(), ...$this->taskItems(), ...$this->documentItems(), ...$this->manualItems()], $today ?? date('Y-m-d'));
+        $work = DailyWork::arrange([...$this->requirementItems(), ...$this->taskItems(), ...$this->documentItems(), ...$this->manualItems(), ...$this->activityItems()], $today ?? date('Y-m-d'));
         $_SESSION['daily_work'] = ['user' => $this->userId, 'at' => time(), 'urgent' => $work['urgent']];
         return $work;
     }
@@ -106,7 +106,7 @@ final class DailyWorkService
                 $link = '/requirements/' . (int)$row['id'] . $board['query'];
                 if ($row['state'] === 'awaiting') {
                     // Someone else has to check it, so the owner has nothing to do meanwhile.
-                    $own = in_array($this->userId, array_map('intval', array_column($row['links'], 'added_by_user_id')), true);
+                    $own = RequirementService::isOwnProof($this->userId, $row);
                     if ($reviews && !$own) $items[] = self::item('requirement_review', $title, $row['substandard_code'], $link, null, true);
                 } elseif ($row['owner_id'] === $this->userId && !in_array($row['state'], RequirementRules::CLOSED, true)) {
                     $items[] = self::item($row['state'] === 'returned' ? 'requirement_returned' : 'requirement', $title, $row['substandard_code'], $link, $row['due'], $row['state'] === 'returned');
@@ -161,6 +161,16 @@ final class DailyWorkService
             $link = '/program-manuals/' . (int)$manual['id'];
             if ($approve && $manual['reconciliation_status'] === 'Pending Approval' && (int)$manual['reconciliation_submitted_by'] !== $this->userId) $items[] = self::item('manual_approve', $manual['title'], '', $link, null, true);
             if ($manual['status'] === 'Approved' && $manual['next_review_date'] !== null) $items[] = self::item('manual_due', $manual['title'], '', $link, $manual['next_review_date'], false);
+        }
+        return $items;
+    }
+
+    private function activityItems(): array
+    {
+        $items = [];
+        $waiting = (new ActivityService($this->pdo, $this->role, $this->userId, ''))->waiting();
+        foreach (['decide' => 'activity_decide', 'returned' => 'activity_returned'] as $list => $kind) {
+            foreach ($waiting[$list] as $activity) $items[] = self::item($kind, $activity['title'], (string)$activity['substandard_code'], '/activities/' . (int)$activity['id'], null, true);
         }
         return $items;
     }

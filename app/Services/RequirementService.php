@@ -17,13 +17,31 @@ use Throwable;
 
 final class RequirementService
 {
-    private const FILE_TYPES = ['pdf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'jpg', 'jpeg', 'png'];
+    public const FILE_TYPES = ['pdf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'jpg', 'jpeg', 'png'];
 
     public function __construct(private readonly PDO $pdo, private readonly RequirementRepository $repo, private readonly string $role, private readonly int $userId, private readonly string $userName) {}
 
     public static function mayContribute(string $role, int $userId, array $row): bool
     {
         return PermissionMatrix::allows($role, 'requirements', 'plan') || $row['owner_id'] === $userId;
+    }
+
+    /** Whoever linked the proof, or did the activity behind it, does not review it. */
+    public static function isOwnProof(int $userId, array $row): bool
+    {
+        foreach ($row['links'] as $link) if ($userId === (int)$link['added_by_user_id'] || $userId === (int)$link['activity_author_id']) return true;
+        return false;
+    }
+
+    /** Links the evidence made from an activity. The callback runs inside the transaction and returns the evidence. */
+    public function linkActivity(array $row, int $program, ?array $cycle, callable $evidence): void
+    {
+        $this->requireContribution($row);
+        $this->change($row, $program, $cycle, 'activity_linked', function (int $record) use ($evidence): void {
+            $id = $evidence();
+            if ($this->repo->linkExists($record, 'evidence_item_id', $id)) throw new DocumentValidationException([['error_already_linked']]);
+            $this->link($record, 'evidence_item_id', $id);
+        });
     }
 
     /** Saves a file in the evidence repository and links it. */
@@ -89,7 +107,7 @@ final class RequirementService
         $note = mb_substr(trim($note), 0, 1000);
         $problems = [];
         if ($row['kind'] !== 'check' && $files < 1) $problems[] = ['error_nothing_to_review'];
-        if (in_array($this->userId, array_map('intval', array_column($row['links'], 'added_by_user_id')), true)) $problems[] = ['error_own_evidence'];
+        if (self::isOwnProof($this->userId, $row)) $problems[] = ['error_own_evidence'];
         // Accepting an incomplete automatic check is an exception and needs its reason on record.
         if ($note === '' && (!$accepted || $row['kind'] === 'check')) $problems[] = ['error_note_required'];
         if ($problems) throw new DocumentValidationException($problems);

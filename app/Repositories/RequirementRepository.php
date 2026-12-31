@@ -60,9 +60,9 @@ final class RequirementRepository
         $links = [];
         $records = array_values(array_filter(array_map('intval', array_column($rows, 'record_id'))));
         if ($records) {
-            foreach ($this->pdo->query('SELECT l.*, e.title evidence_title, (SELECT COUNT(*) FROM evidence_files f WHERE f.evidence_id = e.id) file_count, (SELECT MAX(f.uploaded_at) FROM evidence_files f WHERE f.evidence_id = e.id) last_upload, d.doc_code, d.status doc_status,
+            foreach ($this->pdo->query('SELECT l.*, a.id activity_id, a.author_user_id activity_author_id, e.title evidence_title, (SELECT COUNT(*) FROM evidence_files f WHERE f.evidence_id = e.id) file_count, (SELECT MAX(f.uploaded_at) FROM evidence_files f WHERE f.evidence_id = e.id) last_upload, d.doc_code, d.status doc_status,
                     COALESCE(p.title, o.title) doc_title, p.id published_id, p.next_review_date, o.id open_id
-                FROM criterion_requirement_links l LEFT JOIN evidence_items e ON e.id = l.evidence_item_id
+                FROM criterion_requirement_links l LEFT JOIN evidence_items e ON e.id = l.evidence_item_id LEFT JOIN activities a ON a.evidence_item_id = e.id
                 LEFT JOIN governed_documents d ON d.id = l.governed_document_id
                 LEFT JOIN governed_document_versions p ON p.document_id = d.id AND p.status = \'Published\'
                 LEFT JOIN governed_document_versions o ON o.document_id = d.id AND o.status NOT IN (\'Published\', \'Superseded\')
