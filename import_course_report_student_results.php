@@ -235,6 +235,7 @@ function refreshGradeDistribution($conn, $reportId) {
         INSERT INTO course_report_grade_distribution
         (
             course_report_id,
+            group_type,
             grade_label,
             student_count,
             percentage,
@@ -243,6 +244,7 @@ function refreshGradeDistribution($conn, $reportId) {
         VALUES
         (
             :course_report_id,
+            '',
             :grade_label,
             :student_count,
             :percentage,

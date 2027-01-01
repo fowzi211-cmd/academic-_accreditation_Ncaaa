@@ -347,9 +347,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
             $stmt = $conn->prepare("
                 INSERT INTO course_report_grade_distribution
-                (course_report_id, grade_label, student_count, percentage, notes)
+                (course_report_id, group_type, grade_label, student_count, percentage, notes)
                 VALUES
-                (:course_report_id, :grade_label, :student_count, :percentage, :notes)
+                (:course_report_id, '', :grade_label, :student_count, :percentage, :notes)
             ");
             $stmt->execute([
                 ":course_report_id" => $report_id,

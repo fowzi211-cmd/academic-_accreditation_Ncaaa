@@ -43,8 +43,13 @@ final class SetupService
     {
         $text = static fn(string $key): string => is_string($input[$key] ?? null) ? $input[$key] : '';
         if (!self::codeMatches($text('code'))) throw new DocumentValidationException([['error_setup_code']]);
-        $values = self::read($input);
-        $problems = SetupRules::problems($values, $text('password'), $text('password_repeat'));
+        $this->open(self::read($input), $text('password'), $text('password_repeat'));
+    }
+
+    /** Creates the first account, program and year. Who may do so is checked by the caller. */
+    public function open(array $values, string $password, string $repeated): void
+    {
+        $problems = SetupRules::problems($values, $password, $repeated);
         if ($problems) throw new DocumentValidationException($problems);
 
         // Two people sending the form together must not both become the first administrator.
@@ -53,7 +58,7 @@ final class SetupService
             if (!self::isOpen($this->pdo)) throw new RuntimeException('Not found', 404);
             $this->pdo->beginTransaction();
             try {
-                $this->save($values, $text('password'));
+                $this->save($values, $password);
                 $this->pdo->commit();
             } catch (Throwable $error) {
                 $this->pdo->rollBack();
