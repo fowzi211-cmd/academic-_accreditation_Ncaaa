@@ -5,7 +5,7 @@ $pageTitle = $tr->get($action !== null ? 'edit_action' : 'new_action');
 require dirname(__DIR__) . '/governed_documents/_head.php';
 $typed = static fn(string $key): string => (string)(is_scalar($input[$key] ?? null) ? $input[$key] : '');
 $standards = [];
-foreach ($criteria as $criterion) $standards[$criterion['standard_code'] . ' · ' . $criterion['standard_title']][] = $criterion;
+foreach ($criteria as $criterion) $standards[RequirementCatalogue::standardName((string)$criterion['standard_code'], (string)$criterion['standard_title'], $tr->language)][] = $criterion;
 ?>
 <h1><?= $h($pageTitle) ?></h1><p><?= $t('cycle') ?>: <bdi><?= $h($cycle['label']) ?></bdi></p>
 <form method="post" class="doc-section" action="<?= $action !== null ? '/annual-cycle/actions/' . (int)$action['id'] . '/edit' : '/annual-cycle/actions/new' ?>"><?= csrfField() ?><input type="hidden" name="program" value="<?= (int)$program ?>"><input type="hidden" name="cycle" value="<?= (int)$cycle['id'] ?>"><?php if ($typed('source_ref') !== '' && $action === null): ?><input type="hidden" name="source_ref" value="<?= $h($typed('source_ref')) ?>"><?php endif; ?>

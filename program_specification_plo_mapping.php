@@ -339,6 +339,7 @@ foreach ($mappingRows as $row) {
             position: sticky;
             top: 0;
             background: #f8f9fa;
+            color: #222;
             z-index: 3;
         }
 

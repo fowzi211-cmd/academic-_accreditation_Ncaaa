@@ -294,7 +294,7 @@ $roleOptions = ["Program Leader", "Quality Coordinator", "Course Coordinator", "
 
                     <div>
                         <label>Qualification</label>
-                        <input type="text" name="qualification" value="<?php echo safeText($old["qualification"]); ?>" placeholder="Example: PhD in Community Health">
+                        <input type="text" name="qualification" value="<?php echo safeText($old["qualification"]); ?>" placeholder="Example: PhD in the specialty">
                     </div>
 
                     <div>

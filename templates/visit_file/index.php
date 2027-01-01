@@ -1,4 +1,5 @@
 <?php declare(strict_types=1);
+use QualitySystem\Domain\Requirement\RequirementCatalogue;
 use QualitySystem\Domain\Requirement\RequirementRules;
 use QualitySystem\Domain\VisitFile\VisitFileRules;
 use QualitySystem\Services\RequirementGapReport;
@@ -28,7 +29,7 @@ $colour = ['complete' => 'success', 'awaiting' => 'info', 'progress' => 'warning
 <p class="doc-note"><?= $t('visit_privacy') ?></p>
 <p class="doc-note"><?= $sections ? $t('visit_ssr_state', ['approved' => $approved, 'total' => count($sections)]) : $t('visit_ssr_none') ?> <a href="/ssr_builder.php"><?= $t('visit_ssr') ?></a></p>
 <section id="criteria"><?php foreach ($standards as $items): ?>
-<details class="doc-section visit-standard"><summary><strong lang="en" dir="ltr"><?= $h($items[0]['standard_code'] . ' · ' . $items[0]['standard_title']) ?></strong> <span><?= RequirementRules::percent(array_column($items, 'state')) ?>% · <?= $t('visit_standard_files', ['count' => count(VisitFileService::included($items))]) ?></span></summary>
+<details class="doc-section visit-standard"><summary><strong><?= $h(RequirementCatalogue::standardName((string)$items[0]['standard_code'], (string)$items[0]['standard_title'], $tr->language)) ?></strong> <span><?= RequirementRules::percent(array_column($items, 'state')) ?>% · <?= $t('visit_standard_files', ['count' => count(VisitFileService::included($items))]) ?></span></summary>
 <div class="doc-scroll"><table class="doc-list"><thead><tr><th scope="col"><?= $t('criterion') ?></th><th scope="col"><?= $t('requirement') ?></th><th scope="col"><?= $t('state') ?></th><th scope="col"><?= $t('visit_proof') ?></th></tr></thead><tbody>
 <?php foreach ($items as $row): ?><tr><td><bdi><?= $h($row['substandard_code']) ?></bdi><?php if ($row['essential']): ?> <span class="badge badge-info"><?= $t('essential') ?></span><?php endif; ?></td>
 <td><a href="/requirements/<?= (int)$row['id'] . $h($query) ?>"><?= $h(RequirementGapReport::title($row, $tr->language)) ?></a></td>

@@ -150,6 +150,24 @@ final class RequirementCatalogue
         ['5-0-5.1', '5-0-5', 'resources', 'file', '', 'annual', 'end', 'نتائج تقييم المصادر والمرافق وإجراءات التحسين', 'Evaluation of resources and facilities, with improvements'],
     ];
 
+    private const STANDARDS = [
+        'Program Management and Quality Assurance' => 'إدارة البرنامج وضمان جودته',
+        'Teaching and Learning' => 'التعليم والتعلم',
+        'Students' => 'الطلاب',
+        'Teaching Staff' => 'هيئة التدريس',
+        'Learning Resources, Facilities, and Equipment' => 'مصادر التعلم والمرافق والتجهيزات',
+    ];
+
+    /** "Standard 1 · Students" in the language of the page; a renamed standard keeps its own title. */
+    public static function standardName(string $code, string $title, string $language, string $separator = ' · '): string
+    {
+        if ($language === 'ar') {
+            $title = self::STANDARDS[trim($title)] ?? $title;
+            $code = preg_replace('/^Standard (?=\d)/', 'المعيار ', $code) ?? $code;
+        }
+        return $code . $separator . $title;
+    }
+
     public static function criterionTitle(string $code, string $language): ?string
     {
         return self::CRITERIA[$code][$language === 'en' ? 1 : 0] ?? null;

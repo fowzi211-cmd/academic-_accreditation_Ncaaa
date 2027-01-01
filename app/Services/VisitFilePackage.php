@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace QualitySystem\Services;
 
+use QualitySystem\Domain\Requirement\RequirementCatalogue;
 use QualitySystem\Domain\Requirement\RequirementRules;
 use QualitySystem\Domain\VisitFile\VisitFileRules;
 use QualitySystem\Support\Translator;
@@ -47,7 +48,7 @@ final class VisitFilePackage
     {
         $word = $this->word($this->t->get('visit_ssr') . ' ' . $cycle['label'], $program, $institution);
         foreach ($sections as $section) {
-            $word->heading($section['standard_code'] . ' - ' . ($section['section_title'] ?: $section['standard_title']));
+            $word->heading(RequirementCatalogue::standardName((string)$section['standard_code'], (string)($section['section_title'] ?: $section['standard_title']), $this->t->language, ' - '));
             foreach (['evidence_based_explanation', 'strengths', 'areas_for_improvement', 'action_plan', 'conclusion'] as $part) {
                 if (trim((string)$section[$part]) === '') continue;
                 $word->paragraph($this->t->get('ssr_' . $part), null, true);
@@ -125,7 +126,7 @@ final class VisitFilePackage
     private function byStandard(array $rows): array
     {
         $standards = [];
-        foreach ($rows as $row) $standards[$row['standard_code'] . ' - ' . $row['standard_title']][] = $row;
+        foreach ($rows as $row) $standards[RequirementCatalogue::standardName((string)$row['standard_code'], (string)$row['standard_title'], $this->t->language, ' - ')][] = $row;
         return $standards;
     }
 

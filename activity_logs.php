@@ -295,7 +295,7 @@ $basePageUrl = "activity_logs.php" . ($baseQueryString !== "" ? "?" . $baseQuery
                     <label>User</label>
                     <input type="text" name="user"
                            value="<?php echo htmlspecialchars($filter_user); ?>"
-                           placeholder="Example: Fowzi">
+                           placeholder="Example: User name">
                 </div>
 
                 <div>
