@@ -20,6 +20,24 @@ final class CompatibilityRouter
             (new \QualitySystem\Controllers\SetupController($conn, $this->projectRoot))->dispatch($path, $_SERVER['REQUEST_METHOD'] ?? 'GET');
             return;
         }
+        if ($path === '/portal' || str_starts_with($path, '/portal/')) {
+            require_once $this->projectRoot . '/security.php';
+            // Only the list itself is open to visitors without an account.
+            if ($path !== '/portal') {
+                require_once $this->projectRoot . '/auth_check.php';
+                require_once $this->projectRoot . '/role_check.php';
+            }
+            require_once $this->projectRoot . '/db.php';
+            (new \QualitySystem\Controllers\PortalController($conn, $this->projectRoot))->dispatch($path, $_SERVER['REQUEST_METHOD'] ?? 'GET');
+            return;
+        }
+        if ($path === '/payment-settings' || str_starts_with($path, '/payment-settings/')) {
+            require_once $this->projectRoot . '/auth_check.php';
+            require_once $this->projectRoot . '/role_check.php';
+            require_once $this->projectRoot . '/db.php';
+            (new \QualitySystem\Controllers\PaymentSettingsController($conn, $this->projectRoot))->dispatch($path, $_SERVER['REQUEST_METHOD'] ?? 'GET');
+            return;
+        }
         if ($path === '/tasks' || str_starts_with($path, '/tasks/')) {
             require_once $this->projectRoot . '/auth_check.php';
             require_once $this->projectRoot . '/role_check.php';

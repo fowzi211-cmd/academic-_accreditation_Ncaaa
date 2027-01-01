@@ -16,6 +16,14 @@ Needed on the server: PHP 8.2 or newer with PDO MySQL, `mbstring`, `zip` and `fi
 
 Later updates: back up, replace the code, then run `php database/migrate.php`.
 
+## One entry page for several universities
+
+Each university has its own copy, address and accounts. On the copy you run yourself, an administrator lists them under Administration > University portal. Visitors then choose their university at `/portal`, without an account, and go to its sign-in page. The list is public, so hide a university that does not want to be shown. While the list is empty, `/portal` opens the sign-in page of the copy itself.
+
+## Payment settings
+
+An administrator stores the provider, currency, mode and keys under Administration > Payment settings, after confirming the account password. Secret keys are encrypted with a key derived from `audit_key` in `quality_system_config/application.php` and are never shown again. If `audit_key` is lost or changed, enter them again. The page stores settings only: nothing can be charged until the connection to a provider is built.
+
 ## A copy for demonstrations
 
 To show the platform with content, make a separate installation with steps 1 to 3, skip `/setup`, and run
