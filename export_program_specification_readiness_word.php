@@ -231,7 +231,7 @@ addReadinessItem(
 addReadinessItem(
     $items,
     "Program Learning Outcomes",
-    $counts["plos"] >= 9 ? "Ready" : ($counts["plos"] > 0 ? "Review" : "Not Ready"),
+    $counts["plos"] > 0 ? "Ready" : "Not Ready",
     "PLO count: " . $counts["plos"] . ". Expected at least 9.",
     "Import or complete PLOs."
 );
@@ -239,8 +239,8 @@ addReadinessItem(
 addReadinessItem(
     $items,
     "Program Courses",
-    $counts["courses"] >= 50 ? "Ready" : ($counts["courses"] > 0 ? "Review" : "Not Ready"),
-    "Course count: " . $counts["courses"] . ". Expected 50 courses.",
+    $counts["courses"] > 0 ? "Ready" : "Not Ready",
+    "Course count: " . $counts["courses"] . ".",
     "Import courses from the approved study plan."
 );
 
@@ -259,7 +259,7 @@ addReadinessItem(
     "PLO-Course Mapping",
     $counts["mapping"] > 0 ? "Ready" : "Not Ready",
     "Mapping records: " . $counts["mapping"] . ".",
-    "Import default mapping or complete the mapping matrix."
+    "Complete the mapping matrix."
 );
 
 addReadinessItem(

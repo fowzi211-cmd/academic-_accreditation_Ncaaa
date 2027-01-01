@@ -421,7 +421,7 @@ $statusOptions = ["Draft", "Under Review", "Approved", "Archived"];
 
     <div class="page-header">
         <h1>Study Plans</h1>
-        <p>Manage Health Promotion study plans and detailed bilingual course matrix.</p>
+        <p>Manage study plans and detailed bilingual course matrix.</p>
     </div>
 
     <div class="summary-grid">

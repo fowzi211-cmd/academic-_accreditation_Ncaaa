@@ -496,9 +496,6 @@ $rankOptions = [
             Validate Specification
         </a>
 
-        <a href="import_default_hpe_staffing.php?id=<?php echo safeText($spec_id); ?>" class="btn btn-purple">
-            Import Default HPE Staffing
-        </a>
     </div>
 
     <div class="panel">
@@ -589,10 +586,10 @@ $rankOptions = [
                 </div>
 
                 <label>General Specialty</label>
-                <textarea name="general_specialty" placeholder="Example: Public Health, Health Promotion, Epidemiology"><?php echo safeText($form["general_specialty"]); ?></textarea>
+                <textarea name="general_specialty" placeholder="Example: Computer Science, Education"><?php echo safeText($form["general_specialty"]); ?></textarea>
 
                 <label>Specific Specialty</label>
-                <textarea name="specific_specialty" placeholder="Example: Health Promotion, Health Education, Community Health, Behavioral Sciences"><?php echo safeText($form["specific_specialty"]); ?></textarea>
+                <textarea name="specific_specialty" placeholder="Example: Software Engineering, Curriculum Design"><?php echo safeText($form["specific_specialty"]); ?></textarea>
 
                 <label>Special Requirements</label>
                 <textarea name="special_requirements" placeholder="Example: PhD preferred, teaching experience, research activity, professional certification"><?php echo safeText($form["special_requirements"]); ?></textarea>

@@ -426,11 +426,6 @@ foreach ($mappingRows as $row) {
             Import Courses
         </a>
 
-        <?php if ($canEdit): ?>
-            <a href="import_default_hpe_plo_course_mapping.php?id=<?php echo safeText($spec_id); ?>" class="btn btn-purple">
-                Import Default Mapping
-            </a>
-        <?php endif; ?>
     </div>
 
     <?php if ($error !== ""): ?>

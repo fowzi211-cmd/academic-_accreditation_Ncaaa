@@ -417,14 +417,14 @@ $basePageUrl = "course_specifications.php" . ($baseQueryString !== "" ? "?" . $b
                     <label>Program</label>
                     <input type="text" name="program_name"
                            value="<?php echo safeText($filter_program); ?>"
-                           placeholder="Example: Health Promotion">
+                           placeholder="Example: Computer Science">
                 </div>
 
                 <div>
                     <label>Department</label>
                     <input type="text" name="department_name"
                            value="<?php echo safeText($filter_department); ?>"
-                           placeholder="Example: Health Promotion">
+                           placeholder="Example: Computer Science">
                 </div>
 
                 <div>

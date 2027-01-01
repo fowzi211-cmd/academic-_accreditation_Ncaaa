@@ -464,9 +464,6 @@ $requirementOptions = [
             Validate Specification
         </a>
 
-        <a href="import_default_hpe_curriculum.php?id=<?php echo safeText($spec_id); ?>" class="btn btn-purple">
-            Import Default HPE Curriculum
-        </a>
     </div>
 
     <div class="panel">

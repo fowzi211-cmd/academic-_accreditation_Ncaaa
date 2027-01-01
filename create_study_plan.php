@@ -41,15 +41,16 @@ if (!tableExists($conn, "study_plans")) {
     die("study_plans table does not exist. Run the study plan SQL first.");
 }
 
+$settings = $conn->query("SELECT institution_name, college_name, department_name, program_name FROM system_settings ORDER BY id LIMIT 1")->fetch(PDO::FETCH_ASSOC) ?: [];
 $form = [
     "plan_title" => "",
-    "program_name" => "Health Promotion and Education Program",
-    "department_name" => "Department of Health Promotion and Education",
-    "college_name" => "College of Public Health and Health Informatics",
-    "institution_name" => "Umm Al-Qura University",
+    "program_name" => $settings["program_name"] ?? "",
+    "department_name" => $settings["department_name"] ?? "",
+    "college_name" => $settings["college_name"] ?? "",
+    "institution_name" => $settings["institution_name"] ?? "",
     "plan_version" => "",
     "academic_year" => "",
-    "total_credit_hours" => "134",
+    "total_credit_hours" => "",
     "approval_status" => "Draft",
     "approval_date" => "",
     "notes" => ""
@@ -204,7 +205,7 @@ $statusOptions = ["Draft", "Under Review", "Approved", "Archived"];
                            name="plan_title"
                            required
                            value="<?php echo safeText($form["plan_title"]); ?>"
-                           placeholder="Example: Health Promotion Study Plan 2026">
+                           placeholder="Example: Bachelor Study Plan 2026">
                 </div>
 
                 <div>

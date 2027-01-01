@@ -6,6 +6,8 @@ require_once "log_activity.php";
 
 use QualitySystem\Controllers\LoginController;
 
+$tr = \QualitySystem\Support\Translator::fromRequest();
+$t = static fn(string $key): string => htmlspecialchars($tr->get($key), ENT_QUOTES, "UTF-8");
 $error = "";
 
 // ===============================
@@ -13,6 +15,12 @@ $error = "";
 // ===============================
 if (isset($_SESSION["user_id"])) {
     header("Location: home.php");
+    exit;
+}
+
+// A new installation has no accounts yet.
+if ($_SERVER["REQUEST_METHOD"] !== "POST" && \QualitySystem\Services\SetupService::isOpen($conn)) {
+    header("Location: /setup");
     exit;
 }
 
@@ -25,12 +33,12 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $clientIp = (string)($_SERVER['REMOTE_ADDR'] ?? 'unknown');
 
     if ($email === "" || $password === "") {
-        $error = "Email and password are required.";
+        $error = $tr->get("login_required");
     } else {
         $result=(new LoginController($conn))->authenticate($email,$password,$clientIp);
         $user=$result['user'];
         if ($result['status'] !== 'allowed') {
-            $error = $result['status'] === 'throttled' ? 'Too many sign-in attempts. Please wait and try again.' : 'Invalid email or password.';
+            $error = $result['status'] === 'throttled' ? $tr->get("login_wait") : $tr->get("login_wrong");
         } else {
             session_regenerate_id(true);
             $_SESSION["user_id"] = $user["id"];
@@ -54,10 +62,11 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 ?>
 
 <!DOCTYPE html>
-<html>
+<html lang="<?= $tr->language ?>" dir="<?= $tr->direction() ?>">
 <head>
     <meta charset="UTF-8">
-    <title>Login - Quality System</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title><?= $t("login_title") ?></title>
     <link rel="stylesheet" href="assets/style.css">
 
     <style>
@@ -112,10 +121,10 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 <div class="login-wrapper">
 
     <div class="login-box">
-        <h1 class="login-title">Quality System Login</h1>
+        <h1 class="login-title"><?= $t("login_title") ?></h1>
 
         <div class="login-subtitle">
-            Sign in to access the Quality Management System.
+            <?= $t("login_intro") ?>
         </div>
 
         <?php if ($error !== ""): ?>
@@ -124,21 +133,26 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             </div>
         <?php endif; ?>
 
+        <?php if (isset($_GET["ready"])): ?>
+            <p class="alert-success" role="status"><?= $t("login_ready") ?></p>
+        <?php endif; ?>
+
         <form method="POST" action="login.php">
             <?php echo csrfField(); ?>
 
-            <label for="email">Email</label>
-            <input type="email" id="email" name="email" autocomplete="username" required autofocus>
+            <label for="email"><?= $t("login_email") ?></label>
+            <input type="email" id="email" name="email" dir="ltr" autocomplete="username" required autofocus>
 
-            <label for="password">Password</label>
+            <label for="password"><?= $t("login_password") ?></label>
             <input type="password" id="password" name="password" autocomplete="current-password" required>
 
-            <button type="submit" class="btn">Login</button>
+            <button type="submit" class="btn"><?= $t("login_button") ?></button>
 
         </form>
 
         <div class="login-footer">
-            Local Quality Management System
+            <?php $other = $tr->language === "ar" ? "en" : "ar"; ?>
+            <a href="/login.php?lang=<?= $other ?>" lang="<?= $other ?>"><?= $other === "ar" ? "العربية" : "English" ?></a>
         </div>
     </div>
 

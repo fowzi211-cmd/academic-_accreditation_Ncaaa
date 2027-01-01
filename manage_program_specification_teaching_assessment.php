@@ -792,9 +792,6 @@ foreach ($markRows as $row) {
             Validate Specification
         </a>
 
-        <a href="import_default_hpe_teaching_assessment.php?id=<?php echo safeText($spec_id); ?>" class="btn btn-purple">
-            Import Default HPE Teaching / Assessment
-        </a>
     </div>
 
     <div class="panel">

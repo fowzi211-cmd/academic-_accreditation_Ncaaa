@@ -438,11 +438,6 @@ $domainOptions = [
             Program Specifications
         </a>
 
-        <?php if ($canEdit): ?>
-            <a href="import_default_hpe_plos.php?id=<?php echo safeText($spec_id); ?>" class="btn btn-purple">
-                Import Default HPE PLOs
-            </a>
-        <?php endif; ?>
     </div>
 
     <div class="panel">

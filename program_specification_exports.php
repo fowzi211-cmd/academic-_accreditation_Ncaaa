@@ -152,8 +152,8 @@ $coreReady = (
 );
 
 $structureReady = (
-    $counts["plos"] >= 9 &&
-    $counts["courses"] >= 50 &&
+    $counts["plos"] > 0 &&
+    $counts["courses"] > 0 &&
     $counts["mapping"] > 0 &&
     $counts["kpis"] >= 11 &&
     $counts["curriculum"] > 0

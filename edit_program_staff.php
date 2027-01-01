@@ -235,7 +235,7 @@ $roleOptions = ["Program Leader", "Quality Coordinator", "Course Coordinator", "
 
     <div class="page-header">
         <h1>Edit Program Staff</h1>
-        <p>Update Health Promotion program staff profile and optional linked system user account.</p>
+        <p>Update the program staff profile and optional linked system user account.</p>
     </div>
 
     <div class="actions">

@@ -6,6 +6,7 @@ namespace QualitySystem\Security;
 
 use PDO;
 use QualitySystem\Support\AppLogger;
+use QualitySystem\Support\DatabaseConfig;
 use Throwable;
 
 final class AuditLogger
@@ -35,14 +36,10 @@ final class AuditLogger
     {
         $key = getenv('APP_AUDIT_KEY');
         if ($key === false || $key === '') {
-            $applicationConfigFile = 'C:\\quality_system_config\\application.php';
-            $applicationConfig = is_file($applicationConfigFile) ? require $applicationConfigFile : [];
-            $key = $applicationConfig['audit_key'] ?? '';
+            $key = DatabaseConfig::file('application')['audit_key'] ?? '';
         }
         if ($key === false || $key === '') {
-            $configFile = 'C:\\quality_system_config\\database.php';
-            $config = is_file($configFile) ? require $configFile : [];
-            $key = hash('sha256', 'audit:' . ($config['password'] ?? 'unconfigured'));
+            $key = hash('sha256', 'audit:' . (DatabaseConfig::file('database')['password'] ?? 'unconfigured'));
         }
         return hash_hmac('sha256', strtolower(trim($value)), $key);
     }

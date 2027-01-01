@@ -605,9 +605,6 @@ foreach ($exitPoints as $row) {
             Validate Specification
         </a>
 
-        <a href="import_default_hpe_tracks_exit_points.php?id=<?php echo safeText($spec_id); ?>" class="btn btn-purple">
-            Import Default HPE Tracks / Exit Points
-        </a>
     </div>
 
     <div class="panel">

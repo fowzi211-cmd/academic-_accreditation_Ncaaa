@@ -1,0 +1,65 @@
+<?php
+
+declare(strict_types=1);
+
+// Standards and criteria of program accreditation that every new installation starts with.
+return [
+    ['code' => 'Standard 1', 'title' => 'Program Management and Quality Assurance', 'description' => 'Leadership, governance, integrity, and a working quality assurance system.', 'criteria' => [
+        '1-1-1' => 'Program mission and goals fit those of the institution and college and direct the program\'s work.',
+        '1-1-2' => 'Enough qualified administrative, professional, and technical staff, with set duties and authority. *',
+        '1-1-3' => 'A supportive organizational climate and academic environment.',
+        '1-1-4' => 'Goal achievement is monitored and leads to improvement actions.',
+        '1-1-5' => 'Integrity, fairness, and equality in all practices, including between male and female sections and branches.',
+        '1-1-6' => 'Views of specialists and professionals are used to evaluate and develop the program.',
+        '1-1-7' => 'Reliable public information on the program\'s description, performance, and achievements.',
+        '1-1-8' => 'Scientific integrity, intellectual property, and ethical conduct are put into practice. *',
+        '1-1-9' => 'Approved regulations are applied, including grievances, complaints, and discipline.',
+        '1-2-1' => 'An effective quality system that matches the institution\'s system.',
+        '1-2-2' => 'KPIs and evaluation data are analyzed every year and used in planning and decisions. *',
+        '1-2-3' => 'Periodic comprehensive evaluation, with improvement plans that are followed up.',
+    ]],
+    ['code' => 'Standard 2', 'title' => 'Teaching and Learning', 'description' => 'Learning outcomes, curriculum, quality of teaching, and student assessment.', 'criteria' => [
+        '2-1-1' => 'Learning outcomes fit the mission, academic standards, and graduate attributes; approved, published, and reviewed.',
+        '2-1-2' => 'Learning outcomes meet the National Qualifications Framework, academic standards, and labor market needs. *',
+        '2-1-3' => 'Learning outcomes are set for each track, if the program has tracks.',
+        '2-1-4' => 'Learning outcomes are measured with suitable tools, performance levels, and assessment plans. *',
+        '2-1-5' => 'An approved teaching, learning, and assessment strategy that supports the learning outcomes.',
+        '2-2-1' => 'Curriculum design serves the goals, outcomes, and developments in the field, and is reviewed periodically. *',
+        '2-2-2' => 'The study plan balances general and specialty, theory and practice, with sequenced and integrated courses. *',
+        '2-2-3' => 'Exit-point requirements, if any, follow international practice and similar programs.',
+        '2-2-4' => 'Course learning outcomes are aligned with program learning outcomes.',
+        '2-2-5' => 'Teaching strategies and assessment methods are varied and aligned with the learning outcomes.',
+        '2-2-6' => 'Field training and its supervision are checked for effectiveness and commitment to duties.',
+        '2-2-7' => 'The study plan and specifications are applied uniformly at all sites and sections. *',
+        '2-3-1' => 'Staff use of the specified teaching strategies and assessment methods is monitored. *',
+        '2-3-2' => 'Staff are trained in teaching, assessment, and modern technology, and its use is monitored.',
+        '2-3-3' => 'Students receive full course information at the start and feedback on their performance.',
+        '2-3-4' => 'Teaching excellence, creativity, and innovation are supported and motivated.',
+        '2-3-5' => 'Clear, published procedures verify assessment quality and the level of student achievement.',
+        '2-3-6' => 'Effective procedures verify that students\' work is their own. *',
+    ]],
+    ['code' => 'Standard 3', 'title' => 'Students', 'description' => 'Admission, information, guidance, activities, alumni, and student services.', 'criteria' => [
+        '3-0-1' => 'Published criteria for admission, registration, graduation, transfer, and credit for prior learning, applied fairly.',
+        '3-0-2' => 'Students receive essential information on study requirements, services, and any fees.',
+        '3-0-3' => 'Effective academic, professional, psychological, and social guidance by enough qualified staff. *',
+        '3-0-4' => 'Gifted, creative, talented, and underachieving students are identified and supported.',
+        '3-0-5' => 'Extracurricular activities are offered and participation is encouraged.',
+        '3-0-6' => 'Alumni are contacted, involved, and consulted, with up-to-date alumni databases.',
+        '3-0-7' => 'Student services and satisfaction are evaluated, and results are used for improvement. *',
+    ]],
+    ['code' => 'Standard 4', 'title' => 'Teaching Staff', 'description' => 'Number, experience, research, community work, development, and evaluation of teaching staff.', 'criteria' => [
+        '4-0-1' => 'Enough faculty members at every site, with a way to verify this. *',
+        '4-0-2' => 'In professional programs, teaching staff include experienced and skilled practitioners.',
+        '4-0-3' => 'Staff take part regularly in academic and research activity, which counts in evaluation and promotion.',
+        '4-0-4' => 'Staff take part in community partnership, which counts in evaluation and promotion.',
+        '4-0-5' => 'Staff follow a needs-based professional and academic development plan.',
+        '4-0-6' => 'Staff performance is assessed regularly on published criteria, with feedback used for improvement.',
+    ]],
+    ['code' => 'Standard 5', 'title' => 'Learning Resources, Facilities, and Equipment', 'description' => 'Adequacy, support, safety, e-learning, and evaluation of resources.', 'criteria' => [
+        '5-0-1' => 'Learning resources and services suit the program\'s needs and student numbers and are updated.',
+        '5-0-2' => 'Staff and students get orientation, training, and support in using learning resources.',
+        '5-0-3' => 'Safety, environmental, and hazardous waste standards are applied, with health and safety requirements in place. *',
+        '5-0-4' => 'Suitable technology, services, and environment for distance and e-learning courses.',
+        '5-0-5' => 'Resources, facilities, and equipment are evaluated, and results are used for improvement.',
+    ]],
+];

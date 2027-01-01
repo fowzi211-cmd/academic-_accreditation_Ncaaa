@@ -252,7 +252,7 @@ if (!empty($spec["study_plan_id"])) {
 addReadinessItem(
     $items,
     "Program Learning Outcomes",
-    $counts["plos"] >= 9 ? "Ready" : ($counts["plos"] > 0 ? "Review" : "Not Ready"),
+    $counts["plos"] > 0 ? "Ready" : "Not Ready",
     "PLO count: " . $counts["plos"] . ". Expected at least 9.",
     "Import or complete PLOs.",
     "manage_program_specification_plos.php?id=" . $spec_id
@@ -261,8 +261,8 @@ addReadinessItem(
 addReadinessItem(
     $items,
     "Program Courses",
-    $counts["courses"] >= 50 ? "Ready" : ($counts["courses"] > 0 ? "Review" : "Not Ready"),
-    "Course count: " . $counts["courses"] . ". Expected 50 courses.",
+    $counts["courses"] > 0 ? "Ready" : "Not Ready",
+    "Course count: " . $counts["courses"] . ".",
     "Import courses from the approved study plan.",
     "import_program_specification_from_study_plan.php?id=" . $spec_id
 );
@@ -283,7 +283,7 @@ addReadinessItem(
     "PLO-Course Mapping",
     $counts["mapping"] > 0 ? "Ready" : "Not Ready",
     "Mapping records: " . $counts["mapping"] . ".",
-    "Import default mapping or complete the mapping matrix.",
+    "Complete the mapping matrix.",
     "program_specification_plo_mapping.php?id=" . $spec_id
 );
 
@@ -301,7 +301,7 @@ addReadinessItem(
     "Curriculum Structure",
     $counts["curriculum"] > 0 ? "Ready" : "Not Ready",
     "Curriculum structure rows: " . $counts["curriculum"] . ".",
-    "Import default HPE curriculum structure.",
+    "Enter the curriculum structure.",
     "manage_program_specification_curriculum.php?id=" . $spec_id
 );
 
@@ -310,7 +310,7 @@ addReadinessItem(
     "Program Evaluation Matrix",
     $counts["evaluation"] > 0 ? "Ready" : "Not Ready",
     "Evaluation matrix rows: " . $counts["evaluation"] . ".",
-    "Import default HPE evaluation matrix.",
+    "Enter the evaluation matrix.",
     "manage_program_specification_evaluation.php?id=" . $spec_id
 );
 
