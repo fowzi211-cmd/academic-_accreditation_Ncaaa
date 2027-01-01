@@ -1057,6 +1057,7 @@ return [
     'nav_group_operations' => 'Operations',
     'nav_group_help' => 'Help',
     'nav_main' => 'Main navigation',
+    'nav_menu' => 'Menu',
     'nav_account' => 'Account',
     'nav_log_out' => 'Log out',
     'nav_signed_in' => 'Signed in as',
