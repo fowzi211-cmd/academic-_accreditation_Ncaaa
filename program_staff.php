@@ -366,7 +366,7 @@ $roleOptions = $roleStmt->fetchAll(PDO::FETCH_COLUMN);
 
     <div class="page-header">
         <h1>Program Staff</h1>
-        <p>Manage Health Promotion program staff profiles and optional links to quality system users.</p>
+        <p>Manage program staff profiles and optional links to quality system users.</p>
     </div>
 
     <div class="summary-grid">

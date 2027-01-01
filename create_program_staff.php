@@ -61,6 +61,7 @@ if (tableExists($conn, "users")) {
 // ===============================
 // Default values
 // ===============================
+$institution = (new \QualitySystem\Repositories\RequirementRepository($conn))->institution();
 $old = [
     "user_id" => "",
     "staff_code" => "",
@@ -68,9 +69,9 @@ $old = [
     "academic_rank" => "",
     "qualification" => "",
     "specialty" => "",
-    "department" => "Health Promotion and Education",
-    "college" => "College of Public Health and Health Informatics",
-    "institution" => "Umm Al-Qura University",
+    "department" => $institution["department_name"] ?? "",
+    "college" => $institution["college_name"] ?? "",
+    "institution" => $institution["institution_name"] ?? "",
     "email" => "",
     "phone" => "",
     "employment_status" => "Active",
@@ -236,7 +237,7 @@ $roleOptions = ["Program Leader", "Quality Coordinator", "Course Coordinator", "
 
     <div class="page-header">
         <h1>Add Program Staff</h1>
-        <p>Create a Health Promotion program staff profile and optionally link it to a quality system user account.</p>
+        <p>Create a program staff profile and optionally link it to a quality system user account.</p>
     </div>
 
     <div class="actions">
@@ -298,7 +299,7 @@ $roleOptions = ["Program Leader", "Quality Coordinator", "Course Coordinator", "
 
                     <div>
                         <label>Specialty</label>
-                        <input type="text" name="specialty" value="<?php echo safeText($old["specialty"]); ?>" placeholder="Example: Health Promotion">
+                        <input type="text" name="specialty" value="<?php echo safeText($old["specialty"]); ?>" placeholder="Example: Computer Science">
                     </div>
                 </div>
             </div>

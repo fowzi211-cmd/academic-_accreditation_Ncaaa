@@ -12,6 +12,12 @@ final class CompatibilityRouter
         $path = rawurldecode((string)parse_url($requestUri, PHP_URL_PATH));
         if ($path === '/') $path = '/login.php';
         if ($path === '/router.php') { http_response_code(404); exit('Not found.'); }
+        if ($path === '/setup') {
+            require_once $this->projectRoot . '/security.php';
+            require_once $this->projectRoot . '/db.php';
+            (new \QualitySystem\Controllers\SetupController($conn, $this->projectRoot))->dispatch($path, $_SERVER['REQUEST_METHOD'] ?? 'GET');
+            return;
+        }
         if ($path === '/tasks' || str_starts_with($path, '/tasks/')) {
             require_once $this->projectRoot . '/auth_check.php';
             require_once $this->projectRoot . '/role_check.php';

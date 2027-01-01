@@ -290,7 +290,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
                     <div>
                         <label>Course Title</label>
-                        <input type="text" name="course_title" required placeholder="Example: Medical Terminology in Public Health">
+                        <input type="text" name="course_title" required placeholder="Example: Introduction to Programming">
                     </div>
 
                     <div>

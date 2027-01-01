@@ -1,7 +1,8 @@
 <?php
 declare(strict_types=1);
 if (PHP_SAPI !== 'cli') { http_response_code(404); exit('Not found.'); }
-$c=require 'C:\quality_system_config\database.php';
+require_once dirname(__DIR__) . '/app/Support/DatabaseConfig.php';
+$c=\QualitySystem\Support\DatabaseConfig::file('database');
 $pdo=new PDO("mysql:host={$c['host']};port={$c['port']};dbname={$c['name']};charset=utf8mb4",$c['user'],$c['password'],[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION]);
 $report=['database'=>$c['name'],'foreign_keys'=>0,'orphan_counts'=>[],'duplicate_counts'=>[],'unindexed_foreign_keys'=>[]];
 $fks=$pdo->query("SELECT k.TABLE_NAME,k.COLUMN_NAME,k.REFERENCED_TABLE_NAME,k.REFERENCED_COLUMN_NAME,k.CONSTRAINT_NAME FROM information_schema.KEY_COLUMN_USAGE k WHERE k.CONSTRAINT_SCHEMA=DATABASE() AND k.REFERENCED_TABLE_NAME IS NOT NULL")->fetchAll(PDO::FETCH_ASSOC);

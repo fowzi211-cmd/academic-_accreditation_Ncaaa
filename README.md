@@ -15,7 +15,7 @@ Plain PHP/MySQL quality management application, including course specifications 
 ## Local setup
 
 1. Install PHP with PDO MySQL, Composer, and a compatible MySQL/MariaDB server.
-2. Install dependencies with `composer install`.
+2. Install dependencies with `composer install`. To install a copy for a new university, follow `docs/INSTALLATION.md` instead of the steps below.
 3. Configure `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, and `DB_PASSWORD` as environment variables, using `.env.example` for variable names. The application does not automatically load `.env` files.
 4. Alternatively, the Windows installation reads private configuration from `C:\quality_system_config\database.php`, outside this repository. Keep that folder private.
 5. Review `README.txt` and `docs/MIGRATION_RECOVERY.md` for the existing installation and migration procedure. Do not run migrations or restore scripts against a database without reviewing them.

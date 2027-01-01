@@ -7,8 +7,14 @@ if (PHP_SAPI !== 'cli') {
     exit('Not found.');
 }
 
-$applicationConfig = require 'C:\\quality_system_config\\database.php';
-$adminConfig = require 'C:\\quality_system_config\\database-admin.php';
+require_once dirname(__DIR__) . '/app/Support/DatabaseConfig.php';
+
+$applicationConfig = \QualitySystem\Support\DatabaseConfig::file('database');
+$adminConfig = \QualitySystem\Support\DatabaseConfig::file('database-admin');
+if (!$applicationConfig || !$adminConfig) {
+    fwrite(STDERR, 'The database configuration was not found in ' . \QualitySystem\Support\DatabaseConfig::directory() . '. For a new installation run scripts/new_installation.php.' . PHP_EOL);
+    exit(1);
+}
 
 $pdo = new PDO(
     sprintf(
@@ -21,6 +27,10 @@ $pdo = new PDO(
     $adminConfig['password'],
     [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_EMULATE_PREPARES => false]
 );
+
+if ((require __DIR__ . '/baseline/install.php')($pdo)) {
+    echo 'Created the tables of a new installation.' . PHP_EOL;
+}
 
 $pdo->exec(
     'CREATE TABLE IF NOT EXISTS schema_migrations ('

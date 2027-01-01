@@ -5,7 +5,7 @@ declare(strict_types=1);
 function storageRoot(): string
 {
     $configured = getenv('QUALITY_STORAGE_ROOT');
-    return rtrim($configured !== false && $configured !== '' ? $configured : 'C:\\quality_system_storage', "\\/");
+    return rtrim($configured !== false && $configured !== '' ? $configured : dirname(__DIR__) . DIRECTORY_SEPARATOR . 'quality_system_storage', "\\/");
 }
 
 function storagePath(string $relativePath = ''): string

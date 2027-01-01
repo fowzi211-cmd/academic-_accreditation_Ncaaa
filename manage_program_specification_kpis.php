@@ -461,9 +461,12 @@ $kpiTypeOptions = ["Main KPI", "Sub-KPI", "Other"];
         </a>
 
         <?php if ($canEdit): ?>
-            <a href="import_default_hpe_kpis.php?id=<?php echo safeText($spec_id); ?>" class="btn btn-purple">
-                Import Default HPE KPIs
-            </a>
+            <form method="post" action="add_program_starters.php" style="display:inline">
+                <?php echo csrfField(); ?>
+                <input type="hidden" name="id" value="<?php echo safeText($spec_id); ?>">
+                <input type="hidden" name="kind" value="kpis">
+                <button type="submit" class="btn btn-purple">Add the Standard Program KPIs</button>
+            </form>
         <?php endif; ?>
     </div>
 

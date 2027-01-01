@@ -246,7 +246,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["upload_staff"])) {
 
     <div class="page-header">
         <h1>Upload Program Staff CSV</h1>
-        <p>Import Health Promotion program staff from a CSV file exported from Excel.</p>
+        <p>Import program staff from a CSV file exported from Excel.</p>
     </div>
 
     <div class="actions">

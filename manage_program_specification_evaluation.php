@@ -419,9 +419,14 @@ $areaOptions = [
             Validate Specification
         </a>
 
-        <a href="import_default_hpe_evaluation.php?id=<?php echo safeText($spec_id); ?>" class="btn btn-purple">
-            Import Default HPE Evaluation
-        </a>
+        <?php if ($canEdit): ?>
+            <form method="post" action="add_program_starters.php" style="display:inline">
+                <?php echo csrfField(); ?>
+                <input type="hidden" name="id" value="<?php echo safeText($spec_id); ?>">
+                <input type="hidden" name="kind" value="evaluation">
+                <button type="submit" class="btn btn-purple">Add Suggested Evaluation Areas</button>
+            </form>
+        <?php endif; ?>
     </div>
 
     <div class="panel">

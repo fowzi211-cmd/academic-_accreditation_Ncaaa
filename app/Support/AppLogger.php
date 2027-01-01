@@ -37,7 +37,7 @@ final class AppLogger
         $safe['event'] = $event;
         $safe['request_id'] = self::requestId();
         $safe['time'] = gmdate(DATE_ATOM);
-        $root = getenv('QUALITY_STORAGE_ROOT') ?: 'C:\\quality_system_storage';
+        $root = getenv('QUALITY_STORAGE_ROOT') ?: dirname(__DIR__, 3) . DIRECTORY_SEPARATOR . 'quality_system_storage';
         $directory = $root . DIRECTORY_SEPARATOR . 'logs';
         if (!is_dir($directory)) {
             @mkdir($directory, 0750, true);

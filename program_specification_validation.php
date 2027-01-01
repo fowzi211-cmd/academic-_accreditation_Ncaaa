@@ -210,24 +210,24 @@ if (empty($spec["study_plan_id"])) {
 }
 
 /* Module checks */
-if ($counts["plos"] < 9) {
+if ($counts["plos"] === 0) {
     addIssue(
         $issues,
         $counts["plos"] === 0 ? "High" : "Medium",
         "Program Learning Outcomes",
         "PLOs",
-        "Expected at least 9 HPE PLOs. Current count: " . $counts["plos"] . ".",
-        "Import default HPE PLOs or complete missing PLOs."
+        "No program learning outcomes are recorded.",
+        "Enter the program learning outcomes."
     );
 }
 
-if ($counts["courses"] < 50) {
+if ($counts["courses"] === 0) {
     addIssue(
         $issues,
         $counts["courses"] === 0 ? "High" : "Medium",
         "Curriculum",
         "Program Courses",
-        "Expected 50 study plan courses. Current count: " . $counts["courses"] . ".",
+        "No program courses are recorded.",
         "Import courses from the linked study plan."
     );
 }
@@ -250,7 +250,7 @@ if ($counts["mapping"] === 0) {
         "PLO-Course Mapping",
         "Mapping Matrix",
         "No PLO-course mapping records are available.",
-        "Open PLO Mapping and import default mapping or enter mapping manually."
+        "Open PLO Mapping and enter the mapping."
     );
 }
 
@@ -261,7 +261,7 @@ if ($counts["kpis"] < 11) {
         "Program KPIs",
         "KPIs",
         "Expected at least 11 main KPIs. Current KPI count: " . $counts["kpis"] . ".",
-        "Import default HPE KPIs or complete KPI records."
+        "Complete the KPI records."
     );
 }
 
@@ -272,7 +272,7 @@ if ($counts["curriculum"] === 0) {
         "Curriculum Structure",
         "Curriculum Structure",
         "No curriculum structure rows are available.",
-        "Import default HPE curriculum structure."
+        "Enter the curriculum structure."
     );
 }
 
@@ -283,7 +283,7 @@ if ($counts["evaluation"] === 0) {
         "Quality Assurance",
         "Evaluation Matrix",
         "No program evaluation matrix rows are available.",
-        "Import default HPE evaluation matrix."
+        "Enter the evaluation matrix."
     );
 }
 
@@ -294,7 +294,7 @@ if ($counts["teaching"] === 0) {
         "Teaching and Learning",
         "Teaching Strategies",
         "No structured teaching strategy rows are available.",
-        "Import default HPE teaching and assessment records."
+        "Enter the teaching and assessment records."
     );
 }
 
@@ -305,7 +305,7 @@ if ($counts["assessment"] === 0) {
         "Assessment",
         "Assessment Methods",
         "No structured assessment method rows are available.",
-        "Import default HPE teaching and assessment records."
+        "Enter the teaching and assessment records."
     );
 }
 
@@ -316,7 +316,7 @@ if ($counts["marks"] === 0) {
         "Assessment",
         "Mark Distribution",
         "No mark distribution rows are available.",
-        "Import default HPE teaching and assessment records."
+        "Enter the teaching and assessment records."
     );
 }
 
@@ -327,7 +327,7 @@ if ($counts["staffing"] === 0) {
         "Staffing",
         "Staffing Needs",
         "No staffing needs are available.",
-        "Import default HPE staffing needs or enter actual staffing requirements."
+        "Enter actual staffing requirements."
     );
 }
 
@@ -338,7 +338,7 @@ if ($counts["tracks"] === 0) {
         "Tracks / Pathways",
         "Tracks",
         "No tracks/pathways are recorded.",
-        "Import default HPE tracks/exit points or document N/A."
+        "Enter the tracks, or document N/A."
     );
 }
 
@@ -349,7 +349,7 @@ if ($counts["exit_points"] === 0) {
         "Exit Points",
         "Exit Points",
         "No exit points or final award rows are recorded.",
-        "Import default HPE tracks/exit points or enter approved exit awards."
+        "Enter approved exit awards."
     );
 }
 
