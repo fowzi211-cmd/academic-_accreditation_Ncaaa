@@ -13,9 +13,6 @@ use RuntimeException;
 /** Stores how the payment provider will be reached. It does not charge anyone. */
 final class PaymentSettingsService
 {
-    private const PASSWORD_TRIES = 5;
-    private const PASSWORD_WAIT = 900;
-
     public function __construct(private readonly PDO $pdo, private readonly string $role, private readonly int $userId, private readonly string $userName)
     {
         if ($role !== 'Admin') throw new RuntimeException('Forbidden', 403);
@@ -43,7 +40,7 @@ final class PaymentSettingsService
         if ($problems) throw new DocumentValidationException($problems);
         $box = SecretBox::forPurpose('payment-settings');
         if ($typed && $box === null) throw new DocumentValidationException([['error_payment_no_key']]);
-        $this->confirmPassword(is_string($input['password'] ?? null) ? $input['password'] : '');
+        PasswordConfirmation::require($this->pdo, $this->userId, $input['password'] ?? null, 'payment_tries', 'payment_settings_refused', 'Payment');
 
         $row = $this->row();
         foreach ($kept as $key => $keep) {
@@ -59,19 +56,5 @@ final class PaymentSettingsService
     private function row(): array
     {
         return $this->pdo->query('SELECT * FROM payment_settings WHERE id = 1')->fetch(PDO::FETCH_ASSOC) ?: [];
-    }
-
-    private function confirmPassword(string $password): void
-    {
-        $tries = array_filter((array)($_SESSION['payment_tries'] ?? []), static fn(mixed $at): bool => is_int($at) && $at > time() - self::PASSWORD_WAIT);
-        if (count($tries) >= self::PASSWORD_TRIES) throw new DocumentValidationException([['error_password_wait']]);
-        $hash = $this->pdo->prepare("SELECT password_hash FROM users WHERE id = ? AND status = 'Active'");
-        $hash->execute([$this->userId]);
-        if ($password === '' || !password_verify($password, (string)$hash->fetchColumn())) {
-            $_SESSION['payment_tries'] = [...$tries, time()];
-            AuditLogger::record($this->pdo, 'payment_settings_refused', 'denied', 'Payment');
-            throw new DocumentValidationException([['error_password']]);
-        }
-        unset($_SESSION['payment_tries']);
     }
 }

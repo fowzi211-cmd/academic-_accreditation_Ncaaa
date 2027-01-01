@@ -59,6 +59,13 @@ final class CompatibilityRouter
             (new \QualitySystem\Controllers\PaymentSettingsController($conn, $this->projectRoot))->dispatch($path, $_SERVER['REQUEST_METHOD'] ?? 'GET');
             return;
         }
+        if ($path === '/email-alerts' || $path === '/email-settings' || str_starts_with($path, '/email-settings/')) {
+            require_once $this->projectRoot . '/auth_check.php';
+            require_once $this->projectRoot . '/role_check.php';
+            require_once $this->projectRoot . '/db.php';
+            (new \QualitySystem\Controllers\MailController($conn, $this->projectRoot))->dispatch($path, $_SERVER['REQUEST_METHOD'] ?? 'GET');
+            return;
+        }
         if ($path === '/tasks' || str_starts_with($path, '/tasks/')) {
             require_once $this->projectRoot . '/auth_check.php';
             require_once $this->projectRoot . '/role_check.php';
