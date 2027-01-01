@@ -27,7 +27,7 @@ final class PaymentSettingsService
         $row = $this->row();
         $keys = [];
         foreach (PaymentRules::MODES as $mode) foreach (PaymentRules::KEYS as $key) $keys["{$mode}_$key"] = ($row["{$mode}_$key"] ?? null) !== null;
-        return ['is_enabled' => (int)($row['is_enabled'] ?? 0), 'provider' => $row['provider'] ?? '', 'provider_name' => $row['provider_name'] ?? '', 'mode' => $row['mode'] ?? 'test', 'currency' => $row['currency'] ?? 'SAR', 'updated_by_name' => $row['updated_by_name'] ?? '', 'updated_at' => $row['updated_at'] ?? null, 'stored' => $keys];
+        return ['is_enabled' => (int)($row['is_enabled'] ?? 0), 'provider' => $row['provider'] ?? '', 'provider_name' => $row['provider_name'] ?? '', 'mode' => $row['mode'] ?? 'test', 'currency' => $row['currency'] ?? 'SAR', 'public_address' => $row['public_address'] ?? '', 'updated_by_name' => $row['updated_by_name'] ?? '', 'updated_at' => $row['updated_at'] ?? null, 'stored' => $keys];
     }
 
     public function save(array $input): void

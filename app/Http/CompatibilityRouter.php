@@ -31,6 +31,27 @@ final class CompatibilityRouter
             (new \QualitySystem\Controllers\PortalController($conn, $this->projectRoot))->dispatch($path, $_SERVER['REQUEST_METHOD'] ?? 'GET');
             return;
         }
+        // Moyasar calls this address itself, so it must come before the check of form tokens.
+        if (preg_match(\QualitySystem\Controllers\PaymentNoticeController::ADDRESS, $path)) {
+            require_once $this->projectRoot . '/vendor/autoload.php';
+            \QualitySystem\Support\AppLogger::install();
+            require_once $this->projectRoot . '/db.php';
+            (new \QualitySystem\Controllers\PaymentNoticeController($conn))->dispatch($path, $_SERVER['REQUEST_METHOD'] ?? 'GET');
+            return;
+        }
+        if (str_starts_with($path, '/pay/')) {
+            require_once $this->projectRoot . '/security.php';
+            require_once $this->projectRoot . '/db.php';
+            (new \QualitySystem\Controllers\PaymentRequestController($conn, $this->projectRoot))->visitor($path, $_SERVER['REQUEST_METHOD'] ?? 'GET');
+            return;
+        }
+        if ($path === '/payments' || str_starts_with($path, '/payments/')) {
+            require_once $this->projectRoot . '/auth_check.php';
+            require_once $this->projectRoot . '/role_check.php';
+            require_once $this->projectRoot . '/db.php';
+            (new \QualitySystem\Controllers\PaymentRequestController($conn, $this->projectRoot))->dispatch($path, $_SERVER['REQUEST_METHOD'] ?? 'GET');
+            return;
+        }
         if ($path === '/payment-settings' || str_starts_with($path, '/payment-settings/')) {
             require_once $this->projectRoot . '/auth_check.php';
             require_once $this->projectRoot . '/role_check.php';

@@ -22,7 +22,15 @@ Each university has its own copy, address and accounts. On the copy you run your
 
 ## Payment settings
 
-An administrator stores the provider, currency, mode and keys under Administration > Payment settings, after confirming the account password. Secret keys are encrypted with a key derived from `audit_key` in `quality_system_config/application.php` and are never shown again. If `audit_key` is lost or changed, enter them again. The page stores settings only: nothing can be charged until the connection to a provider is built.
+An administrator stores the provider, currency, mode and keys under Administration > Payment settings, after confirming the account password. Secret keys are encrypted with a key derived from `audit_key` in `quality_system_config/application.php` and are never shown again. If `audit_key` is lost or changed, enter them again.
+
+Moyasar is connected; the other providers can be stored but not used yet. To start:
+
+1. Choose Moyasar, enter the test keys from the Moyasar account, allow online payment and save.
+2. Under Administration > Payment requests, create a request and pay it with a test card from the Moyasar documentation.
+3. Enter the live keys and switch the mode to live when the test works and Moyasar has activated the account.
+
+Payers enter their card on Moyasar's page, never on the platform. A request is marked as paid only after the platform asks Moyasar about it. If the copy opens from the internet, enter its address in the settings: the payer then returns to it and Moyasar reports payments to `/pay/.../notice`. Without an address, use "Update state" in the list. The server needs outgoing access to `https://api.moyasar.com` and the PHP extension `curl`. Refunds are made in the Moyasar account, and a payment request does not replace a tax invoice.
 
 ## A copy for demonstrations
 

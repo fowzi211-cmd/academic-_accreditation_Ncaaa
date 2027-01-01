@@ -40,7 +40,7 @@ final class PaymentSettingsController
         }
         $settings = $service->view();
         // Typed keys are never sent back to the page.
-        foreach (['provider', 'provider_name', 'mode', 'currency'] as $key) if ($problems && is_string($_POST[$key] ?? null)) $settings[$key] = $_POST[$key];
+        foreach (['provider', 'provider_name', 'mode', 'currency', 'public_address'] as $key) if ($problems && is_string($_POST[$key] ?? null)) $settings[$key] = $_POST[$key];
         if ($problems) $settings['is_enabled'] = empty($_POST['is_enabled']) ? 0 : 1;
         $pageTitle = $tr->get('payment_settings');
         require $this->root . '/templates/payment/index.php';
