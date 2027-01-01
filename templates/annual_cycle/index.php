@@ -15,7 +15,7 @@ $message = is_string($_GET['saved'] ?? null) && in_array($_GET['saved'], ['plan'
 <header class="doc-header"><div><h1><?= $t('annual_cycle') ?></h1><p><?= $t('annual_cycle_intro') ?></p></div></header>
 <?php require dirname(__DIR__) . '/requirements/_period.php'; ?>
 <?php if ($message): ?><p class="doc-note" role="status"><?= $t($message) ?></p><?php endif; ?>
-<?php if ($cycle === null): ?><p class="doc-empty"><?= $t('annual_no_cycle') ?><?php if ($canPlan): ?> <a href="/requirements/setup<?= $h($query) ?>"><?= $t('setup') ?></a><?php endif; ?></p><?php else: ?>
+<?php if ($cycle === null): ?><p class="doc-empty"><?= $t('annual_no_cycle') ?><?php if ($canPlan): ?> <a class="btn" href="/academic-years?program=<?= (int)$program ?>"><?= $t('year_add') ?></a><?php endif; ?></p><?php else: ?>
 <nav class="doc-counts" aria-label="<?= $t('summary') ?>">
 <a href="#steps"><strong><?= count(array_keys(array_column($steps, 'state'), 'complete', true)) ?>/<?= count($steps) ?></strong><span><?= $t('steps_complete') ?></span></a>
 <a href="#plan"><strong><?= AnnualCycleRules::percent($states) ?>%</strong><span><?= $t('actions_verified') ?></span></a>

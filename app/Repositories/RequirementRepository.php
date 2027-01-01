@@ -156,6 +156,24 @@ final class RequirementRepository
         $this->run('INSERT INTO criterion_cycles (program_specification_id, label, starts_on, ends_on) VALUES (:program, :label, :starts, :ends) ON DUPLICATE KEY UPDATE starts_on = VALUES(starts_on), ends_on = VALUES(ends_on)', [':program' => $program, ':label' => $label, ':starts' => $start, ':ends' => $end]);
     }
 
+    public function changeCycle(int $id, string $label, string $start, string $end): void
+    {
+        $this->run('UPDATE criterion_cycles SET label = :label, starts_on = :starts, ends_on = :ends WHERE id = :id', [':label' => $label, ':starts' => $start, ':ends' => $end, ':id' => $id]);
+    }
+
+    public function deleteCycle(int $id): void
+    {
+        $this->run('DELETE FROM criterion_cycles WHERE id = :id', [':id' => $id]);
+    }
+
+    /** True when requirements, improvement actions or the annual report were recorded in the year. */
+    public function cycleInUse(int $program, int $id, string $label): bool
+    {
+        return $this->rows('SELECT 1 FROM criterion_requirement_records WHERE program_specification_id = :program AND period = :label
+            UNION ALL SELECT 1 FROM improvement_actions WHERE cycle_id = :cycle
+            UNION ALL SELECT 1 FROM annual_reports WHERE cycle_id = :year LIMIT 1', [':program' => $program, ':label' => $label, ':cycle' => $id, ':year' => $id]) !== [];
+    }
+
     public function saveResponsibility(int $program, string $function, ?int $user): void
     {
         $this->run('DELETE FROM criterion_responsibilities WHERE program_specification_id = :program AND function_key = :function', [':program' => $program, ':function' => $function]);

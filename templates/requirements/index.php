@@ -17,7 +17,7 @@ foreach ($rows as $row) $standards[(int)$row['standard_id']][] = $row;
 <?php if ($canPlan): ?><a class="btn btn-secondary" href="/requirements/setup<?= $h($query) ?>"><?= $t('setup') ?></a><?php endif; ?>
 <?php if ($canCatalogue): ?><a class="btn" href="/requirements/new<?= $h($query) ?>"><?= $t('new_requirement') ?></a><?php endif; ?></div></header>
 <?php require __DIR__ . '/_period.php'; ?>
-<?php if ($cycle === null): ?><p class="doc-note"><?= $t('no_cycle') ?><?php if ($canPlan): ?> <a href="/requirements/setup<?= $h($query) ?>"><?= $t('setup') ?></a><?php endif; ?></p><?php endif; ?>
+<?php if ($cycle === null): ?><p class="doc-note"><?= $t('no_cycle') ?><?php if ($canPlan): ?> <a class="btn" href="/academic-years?program=<?= (int)$program ?>"><?= $t('year_add') ?></a><?php endif; ?></p><?php endif; ?>
 <?php if (!$rows): ?><p class="doc-empty"><?= $t($canPlan ? 'no_requirements' : 'none_assigned') ?></p><?php else: ?>
 <nav class="doc-counts" aria-label="<?= $t('summary') ?>">
 <a href="<?= $link([]) ?>"><strong><?= RequirementRules::percent($states) ?>%</strong><span><?= $t('complete_of', ['done' => count(array_keys($states, 'complete', true)), 'total' => $applicable]) ?></span></a>

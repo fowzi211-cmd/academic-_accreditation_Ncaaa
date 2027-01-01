@@ -45,6 +45,13 @@ final class CompatibilityRouter
             (new \QualitySystem\Controllers\ActivityController($conn, $this->projectRoot))->dispatch($path, $_SERVER['REQUEST_METHOD'] ?? 'GET');
             return;
         }
+        if ($path === '/academic-years' || str_starts_with($path, '/academic-years/')) {
+            require_once $this->projectRoot . '/auth_check.php';
+            require_once $this->projectRoot . '/role_check.php';
+            require_once $this->projectRoot . '/db.php';
+            (new \QualitySystem\Controllers\AcademicYearController($conn, $this->projectRoot))->dispatch($path, $_SERVER['REQUEST_METHOD'] ?? 'GET');
+            return;
+        }
         if ($path === '/annual-cycle' || str_starts_with($path, '/annual-cycle/')) {
             require_once $this->projectRoot . '/auth_check.php';
             require_once $this->projectRoot . '/role_check.php';
