@@ -24,3 +24,6 @@
 .entry__list a{display:block;height:100%;padding:1.1rem 1.2rem;border:1px solid #cdd6e0;border-radius:10px;background:#fff;color:#1d2b3a;text-decoration:none}.entry__list a:hover{border-color:#1769d2}
 .entry__list strong,.entry__list small{display:block;overflow-wrap:anywhere}.entry__list small{color:#55606b;text-align:start}
 @media(max-width:760px){.entry--login{display:block}.entry__side{padding:1.5rem;gap:.5rem}.entry__points{display:none}.entry__form{margin:0 auto;padding-block:1.5rem}.entry__top{margin-block-end:1.5rem}}
+/* Payment request */
+.entry__pay{max-width:620px!important}.entry__facts{display:grid;grid-template-columns:auto 1fr;gap:.6rem 1.2rem;margin:1.2rem 0;padding:1.1rem 1.2rem;border:1px solid #cdd6e0;border-radius:10px;background:#fff}.entry__facts dt{color:#55606b}.entry__facts dd{margin:0;overflow-wrap:anywhere}
+.entry .entry__button--link{display:flex;align-items:center;justify-content:center;margin-block:0 1rem;color:#fff;text-decoration:none}
