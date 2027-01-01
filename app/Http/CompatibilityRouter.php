@@ -9,6 +9,8 @@ final class CompatibilityRouter
     public function __construct(private readonly string $projectRoot) {}
     public function dispatch(string $requestUri): void
     {
+        // Until an older page is chosen below, no page file is running: the server may name index.php here.
+        $_SERVER['SCRIPT_FILENAME'] = $this->projectRoot . DIRECTORY_SEPARATOR . 'router.php';
         $path = rawurldecode((string)parse_url($requestUri, PHP_URL_PATH));
         if ($path === '/') $path = '/login.php';
         if ($path === '/router.php') { http_response_code(404); exit('Not found.'); }
