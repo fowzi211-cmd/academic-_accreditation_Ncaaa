@@ -7,6 +7,7 @@ namespace QualitySystem\Services;
 use PDO;
 use QualitySystem\Domain\DailyWork\DailyWork;
 use QualitySystem\Domain\Requirement\RequirementRules;
+use QualitySystem\Repositories\AnnualCycleRepository;
 use QualitySystem\Repositories\DailyWorkRepository;
 use QualitySystem\Repositories\GovernedDocumentRepository;
 use QualitySystem\Repositories\RequirementRepository;
@@ -20,6 +21,7 @@ final class DailyWorkService
     private readonly DailyWorkRepository $repo;
     private readonly RequirementRepository $requirements;
     private ?array $boards = null;
+    private ?array $improvements = null;
 
     public function __construct(private readonly PDO $pdo, private readonly string $role, private readonly int $userId, private readonly string $language)
     {
@@ -30,7 +32,7 @@ final class DailyWorkService
     /** @return array{sections:array<string,list<array>>, later:int, urgent:int} */
     public function mine(?string $today = null): array
     {
-        $work = DailyWork::arrange([...$this->requirementItems(), ...$this->taskItems(), ...$this->documentItems(), ...$this->manualItems(), ...$this->activityItems()], $today ?? date('Y-m-d'));
+        $work = DailyWork::arrange([...$this->requirementItems(), ...$this->taskItems(), ...$this->documentItems(), ...$this->manualItems(), ...$this->activityItems(), ...$this->improvementItems()], $today ?? date('Y-m-d'));
         $_SESSION['daily_work'] = ['user' => $this->userId, 'at' => time(), 'urgent' => $work['urgent']];
         return $work;
     }
@@ -76,6 +78,12 @@ final class DailyWorkService
             else $add((int)$task['assigned_user_id'], $task['full_name'], DailyWork::section($task['due_date'], $today), false);
         }
         if ($free) $unassigned[] = ['kind' => 'tasks', 'count' => $free, 'name' => '', 'link' => '/tasks'];
+        $free = 0;
+        foreach ($this->improvements() as $action) {
+            if ($action['owner_name'] === null) $free++;
+            else $add((int)$action['owner_user_id'], $action['owner_name'], DailyWork::section($action['due_date'], $today), $action['state'] === 'Done');
+        }
+        if ($free) $unassigned[] = ['kind' => 'improvements', 'count' => $free, 'name' => '', 'link' => '/annual-cycle'];
         // Older versions of a program may stay without a year; only report it when no program is ready.
         if (count($unready) < count($this->boards())) $unready = [];
         $people = array_values(array_filter($people, static fn(array $p): bool => $p['late'] + $p['soon'] + $p['awaiting'] > 0));
@@ -173,6 +181,27 @@ final class DailyWorkService
             foreach ($waiting[$list] as $activity) $items[] = self::item($kind, $activity['title'], (string)$activity['substandard_code'], '/activities/' . (int)$activity['id'], null, true);
         }
         return $items;
+    }
+
+    private function improvementItems(): array
+    {
+        $items = [];
+        $service = new AnnualCycleService($this->pdo, $this->role, $this->userId, '');
+        foreach ($this->improvements() as $action) {
+            $link = '/annual-cycle/actions/' . (int)$action['id'];
+            if ($action['state'] === 'Done') {
+                if ($service->mayVerify($action)) $items[] = self::item('improvement_verify', $action['title'], (string)$action['substandard_code'], $link, null, true);
+            } elseif ($service->isOwner($action)) {
+                $returned = $action['last_event'] === 'returned';
+                $items[] = self::item($returned ? 'improvement_returned' : 'improvement', $action['title'], (string)$action['substandard_code'], $link, $action['due_date'], $returned);
+            }
+        }
+        return $items;
+    }
+
+    private function improvements(): array
+    {
+        return $this->improvements ??= (new AnnualCycleRepository($this->pdo))->unfinished(array_map('intval', array_column($this->requirements->programs($this->role, $this->userId), 'id')));
     }
 
     private static function item(string $kind, ?string $title, string $code, ?string $link, ?string $due, bool $waiting): array

@@ -104,7 +104,7 @@ final class ActivityService
         $id = (int)$activity['id'];
         $copies = [];
         try {
-            (new RequirementService($this->pdo, $this->requirements, $this->role, $this->userId, $this->userName))->linkActivity($row, (int)$activity['program_specification_id'], $cycle, function () use ($id, $row, $cycle, &$copies): int {
+            (new RequirementService($this->pdo, $this->requirements, $this->role, $this->userId, $this->userName))->linkMade($row, (int)$activity['program_specification_id'], $cycle, function () use ($id, $row, $cycle, &$copies): int {
                 $now = $this->repo->lock($id) ?? throw new RuntimeException('Activity is gone.', 404);
                 // Already proof elsewhere: the same evidence serves the second requirement.
                 if ($now['state'] === 'used') return (int)$now['evidence_item_id'];

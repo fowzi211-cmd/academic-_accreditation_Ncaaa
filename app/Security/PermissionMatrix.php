@@ -43,6 +43,13 @@ final class PermissionMatrix
             'create'=>['Admin','Quality Coordinator','Program Leader','Faculty'],
             'plan'=>['Admin','Quality Coordinator','Program Leader'],
         ],
+        'annual_cycle'=>[
+            'view'=>['Admin','Quality Coordinator','Program Leader','Faculty','Reviewer'],
+            'view_all'=>['Admin','Quality Coordinator','Program Leader','Reviewer'],
+            'plan'=>['Admin','Quality Coordinator','Program Leader'],
+            'verify'=>['Admin','Quality Coordinator','Program Leader','Reviewer'],
+            'approve'=>['Admin','Quality Coordinator','Program Leader'],
+        ],
         'requirements'=>[
             'view'=>['Admin','Quality Coordinator','Program Leader','Faculty','Reviewer'],
             'view_all'=>['Admin','Quality Coordinator','Program Leader','Reviewer'],

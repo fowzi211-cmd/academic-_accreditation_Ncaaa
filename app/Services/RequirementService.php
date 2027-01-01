@@ -33,11 +33,11 @@ final class RequirementService
         return false;
     }
 
-    /** Links the evidence made from an activity. The callback runs inside the transaction and returns the evidence. */
-    public function linkActivity(array $row, int $program, ?array $cycle, callable $evidence): void
+    /** Links evidence made elsewhere in the platform. The callback runs inside the transaction and returns the evidence. */
+    public function linkMade(array $row, int $program, ?array $cycle, callable $evidence, string $event = 'activity_linked'): void
     {
         $this->requireContribution($row);
-        $this->change($row, $program, $cycle, 'activity_linked', function (int $record) use ($evidence): void {
+        $this->change($row, $program, $cycle, $event, function (int $record) use ($evidence): void {
             $id = $evidence();
             if ($this->repo->linkExists($record, 'evidence_item_id', $id)) throw new DocumentValidationException([['error_already_linked']]);
             $this->link($record, 'evidence_item_id', $id);
