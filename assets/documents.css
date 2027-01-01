@@ -54,3 +54,4 @@
 .year-steps{padding-inline-start:1.4rem;margin:0}.year-steps>li{border-block-end:1px solid #e1e5e9;padding-block:.5rem}.year-steps summary{cursor:pointer}
 .year-step{display:inline-grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr) 7rem 9rem;gap:.8rem;align-items:center;width:calc(100% - 1.5rem);vertical-align:middle}.year-step .badge{justify-self:start}
 @media(max-width:700px){.year-step{grid-template-columns:1fr 1fr;gap:.2rem .8rem}}
+.visit-standard{margin-block-end:.8rem}.visit-standard>summary{cursor:pointer}.visit-standard>summary span{color:#55606b}.visit-standard[open]>summary{margin-block-end:.8rem}.visit-proof{margin:0;padding-inline-start:1.1rem;overflow-wrap:anywhere}

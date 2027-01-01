@@ -59,6 +59,13 @@ final class CompatibilityRouter
             (new \QualitySystem\Controllers\AnnualCycleController($conn, $this->projectRoot))->dispatch($path, $_SERVER['REQUEST_METHOD'] ?? 'GET');
             return;
         }
+        if ($path === '/visit-file' || str_starts_with($path, '/visit-file/')) {
+            require_once $this->projectRoot . '/auth_check.php';
+            require_once $this->projectRoot . '/role_check.php';
+            require_once $this->projectRoot . '/db.php';
+            (new \QualitySystem\Controllers\VisitFileController($conn, $this->projectRoot))->dispatch($path, $_SERVER['REQUEST_METHOD'] ?? 'GET');
+            return;
+        }
         if ($path === '/requirements' || str_starts_with($path, '/requirements/')) {
             require_once $this->projectRoot . '/auth_check.php';
             require_once $this->projectRoot . '/role_check.php';
