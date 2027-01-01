@@ -23,6 +23,7 @@ final class DailyWorkService
     private readonly RequirementRepository $requirements;
     private ?array $boards = null;
     private ?array $improvements = null;
+    private ?CommitteeService $committees = null;
 
     public function __construct(private readonly PDO $pdo, private readonly string $role, private readonly int $userId, private readonly string $language)
     {
@@ -33,7 +34,7 @@ final class DailyWorkService
     /** @return array{sections:array<string,list<array>>, later:int, urgent:int} */
     public function mine(?string $today = null): array
     {
-        $work = DailyWork::arrange([...$this->requirementItems(), ...$this->taskItems(), ...$this->documentItems(), ...$this->manualItems(), ...$this->activityItems(), ...$this->improvementItems()], $today ?? date('Y-m-d'));
+        $work = DailyWork::arrange([...$this->requirementItems(), ...$this->taskItems(), ...$this->documentItems(), ...$this->manualItems(), ...$this->activityItems(), ...$this->improvementItems(), ...$this->committees()->waiting()], $today ?? date('Y-m-d'));
         $_SESSION['daily_work'] = ['user' => $this->userId, 'at' => time(), 'urgent' => $work['urgent']];
         return $work;
     }
@@ -85,6 +86,12 @@ final class DailyWorkService
             else $add((int)$action['owner_user_id'], $action['owner_name'], DailyWork::section($action['due_date'], $today), $action['state'] === 'Done');
         }
         if ($free) $unassigned[] = ['kind' => 'improvements', 'count' => $free, 'name' => '', 'link' => '/annual-cycle'];
+        $free = 0;
+        foreach ($this->committees()->followed() as $item) {
+            if ($item['owner_name'] === null) $free++;
+            else $add((int)$item['responsible_user_id'], $item['owner_name'], DailyWork::section($item['target_date'], $today), $item['state'] === 'Done');
+        }
+        if ($free) $unassigned[] = ['kind' => 'recommendations', 'count' => $free, 'name' => '', 'link' => '/committees/items?state=unassigned'];
         // Older versions of a program may stay without a year; only report it when no program is ready.
         if (count($unready) < count($this->boards())) $unready = [];
         $people = array_values(array_filter($people, static fn(array $p): bool => $p['late'] + $p['soon'] + $p['awaiting'] > 0));
@@ -137,11 +144,6 @@ final class DailyWorkService
         $items = [];
         $edit = PermissionMatrix::allows($this->role, 'tasks', 'update');
         foreach ($this->repo->myTasks($this->userId) as $task) $items[] = self::item('task', $task['task_title'], '', $edit ? '/tasks/' . (int)$task['id'] . '/edit' : '/my_tasks.php', $task['due_date'], false);
-        foreach ($this->repo->committeeWork($this->userId) as $work) {
-            $page = $work['kind'] === 'recommendation' ? '/committee_recommendations_dashboard.php' : '/committee_tasks_dashboard.php';
-            // Faculty cannot open the committee dashboards, so they see the item without a link.
-            $items[] = self::item($work['kind'], mb_strimwidth((string)$work['title'], 0, 160, '…'), (string)$work['committee_name'], $this->role === 'Faculty' ? null : $page, $work['due'], false);
-        }
         return $items;
     }
 
@@ -205,6 +207,11 @@ final class DailyWorkService
             }
         }
         return $items;
+    }
+
+    private function committees(): CommitteeService
+    {
+        return $this->committees ??= new CommitteeService($this->pdo, $this->role, $this->userId, '');
     }
 
     private function improvements(): array

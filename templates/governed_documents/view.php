@@ -30,7 +30,7 @@ $approvals = array_values(array_filter($decisions, static fn(array $d): bool => 
 <?php elseif ($version['status'] === 'Ready for Committee'): ?>
 <section class="doc-next"><h2><?= $t('next_step') ?></h2>
 <?php if ($canApprove): ?><p><?= $t('step_committee') ?></p>
-<?php if (!$meetings): ?><p class="doc-note"><?= $t('no_meetings') ?> <a href="/committees.php"><?= $t('open_committees') ?></a></p><?php else: ?>
+<?php if (!$meetings): ?><p class="doc-note"><?= $t('no_meetings') ?> <a href="/committees"><?= $t('open_committees') ?></a></p><?php else: ?>
 <form method="post" action="/documents/<?= $id ?>/workflow"><?= csrfField() . $versionFields ?><div class="doc-grid">
 <label class="is-wide"><?= $t('meeting') ?> *<select name="meeting_id" required><option value=""><?= $t('select') ?></option><?php foreach ($meetings as $meeting): ?><option value="<?= (int)$meeting['id'] ?>"<?= $meeting['quorum_met'] ? '' : ' disabled' ?><?= $typed('meeting_id') === (string)$meeting['id'] ? ' selected' : '' ?>><?= $h($meeting['meeting_date'] . ' · ' . $meeting['committee_name'] . ' · ' . $meeting['meeting_title']) ?> · <?= $t($meeting['quorum_met'] ? 'attendance' : 'attendance_short', ['present' => $meeting['present_count'], 'required' => $meeting['required_count']]) ?></option><?php endforeach; ?></select><small><?= $t('meeting_hint') ?></small></label>
 <label><?= $t('decision_reference') ?> *<input name="decision_reference" maxlength="100" required value="<?= $typed('decision_reference') ?>"></label>
@@ -62,7 +62,7 @@ $approvals = array_values(array_filter($decisions, static fn(array $d): bool => 
 <?php if ($version['change_summary']): ?><dt><?= $t('change_summary') ?></dt><dd><?= nl2br($h($version['change_summary'])) ?></dd><?php endif; ?></dl>
 <h2><?= $t('committee_decision') ?></h2>
 <?php if (!$approvals): ?><p><?= $t('no_decision') ?></p><?php endif; ?>
-<?php foreach ($approvals as $decision): ?><div class="doc-decision"><strong><?= $t('decision_' . $decision['decision']) ?></strong> · <?= $t('decision_reference') ?> <bdi><?= $h($decision['decision_reference']) ?></bdi><br><a href="/committee_meeting_profile.php?id=<?= (int)$decision['meeting_id'] ?>"><bdi><?= $h($decision['committee_name'] . ' · ' . $decision['meeting_title']) ?></bdi></a><br><?= $h($decision['meeting_date']) ?> · <?= $t('attendance', ['present' => $decision['present_count'], 'required' => $decision['required_count']]) ?><?= $decision['notes'] ? '<br>' . nl2br($h($decision['notes'])) : '' ?></div><?php endforeach; ?>
+<?php foreach ($approvals as $decision): ?><div class="doc-decision"><strong><?= $t('decision_' . $decision['decision']) ?></strong> · <?= $t('decision_reference') ?> <bdi><?= $h($decision['decision_reference']) ?></bdi><br><a href="/committees/meetings/<?= (int)$decision['meeting_id'] ?>"><bdi><?= $h($decision['committee_name'] . ' · ' . $decision['meeting_title']) ?></bdi></a><br><?= $h($decision['meeting_date']) ?> · <?= $t('attendance', ['present' => $decision['present_count'], 'required' => $decision['required_count']]) ?><?= $decision['notes'] ? '<br>' . nl2br($h($decision['notes'])) : '' ?></div><?php endforeach; ?>
 </aside></div>
 
 <?php if ($events): ?>

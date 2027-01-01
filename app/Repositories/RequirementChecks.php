@@ -11,7 +11,7 @@ final class RequirementChecks
 {
     public const KEYS = ['program_spec', 'plos', 'study_plan', 'course_specs', 'plo_map', 'clo_map', 'course_reports', 'kpi_results', 'program_manual', 'committee_meetings'];
     /** Where the user completes the work. */
-    public const PAGES = ['program_spec' => '/program-specifications', 'plos' => '/program-specifications', 'study_plan' => '/study_plans.php', 'course_specs' => '/course_specifications.php', 'plo_map' => '/program_specification_plo_mapping.php', 'clo_map' => '/course_specifications.php', 'course_reports' => '/course-reports', 'kpi_results' => '/kpi_results.php', 'program_manual' => '/program-manuals', 'committee_meetings' => '/committees.php'];
+    public const PAGES = ['program_spec' => '/program-specifications', 'plos' => '/program-specifications', 'study_plan' => '/study_plans.php', 'course_specs' => '/course_specifications.php', 'plo_map' => '/program_specification_plo_mapping.php', 'clo_map' => '/course_specifications.php', 'course_reports' => '/course-reports', 'kpi_results' => '/kpi_results.php', 'program_manual' => '/program-manuals', 'committee_meetings' => '/committees'];
 
     public function __construct(private readonly PDO $pdo, private readonly int $program, private readonly ?array $cycle) {}
 
@@ -32,7 +32,7 @@ final class RequirementChecks
             'course_reports' => [$this->number("SELECT COUNT(*) FROM $courses c WHERE EXISTS (SELECT 1 FROM course_reports x WHERE $code = c.code AND x.academic_year = :year AND x.status = 'Approved')", [':year' => $year]), $planned()],
             'kpi_results' => [$this->number("SELECT COUNT(DISTINCT k.id) FROM kpis k JOIN kpi_results r ON r.kpi_id = k.id WHERE k.status = 'Active' AND r.program_specification_id = {$this->program} AND r.academic_year = :year AND r.actual_value IS NOT NULL AND r.status <> 'Draft'", [':year' => $year]), max(1, $this->number("SELECT COUNT(*) FROM kpis WHERE status = 'Active'"))],
             'program_manual' => [min(1, $this->number("SELECT COUNT(*) FROM program_manuals WHERE program_specification_id = {$this->program} AND status = 'Approved' AND (next_review_date IS NULL OR next_review_date >= CURDATE())")), 1],
-            'committee_meetings' => [$this->cycle === null ? 0 : min(1, $this->number('SELECT COUNT(*) FROM committee_meetings m WHERE m.meeting_date BETWEEN :from AND :to AND m.meeting_date <= CURDATE() AND EXISTS (SELECT 1 FROM committee_meeting_attendance a WHERE a.meeting_id = m.id)', [':from' => $this->cycle['starts_on'], ':to' => $this->cycle['ends_on']])), 1],
+            'committee_meetings' => [$this->cycle === null ? 0 : min(1, $this->number("SELECT COUNT(*) FROM committee_meetings m JOIN committees c ON c.id = m.committee_id WHERE m.status = 'Closed' AND (c.program_specification_id IS NULL OR c.program_specification_id = {$this->program}) AND m.meeting_date BETWEEN :from AND :to AND EXISTS (SELECT 1 FROM committee_meeting_attendance a WHERE a.meeting_id = m.id)", [':from' => $this->cycle['starts_on'], ':to' => $this->cycle['ends_on']])), 1],
             default => [0, 1],
         };
     }

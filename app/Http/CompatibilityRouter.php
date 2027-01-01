@@ -4,6 +4,8 @@ namespace QualitySystem\Http;
 final class CompatibilityRouter
 {
     private const ASSET_TYPES = ['css' => 'text/css; charset=UTF-8', 'js' => 'text/javascript; charset=UTF-8', 'png' => 'image/png', 'jpg' => 'image/jpeg', 'svg' => 'image/svg+xml', 'ico' => 'image/x-icon', 'woff2' => 'font/woff2'];
+    /** Addresses of the earlier committee pages, kept so that saved links still open. */
+    private const MOVED = '#^/(?:committees|committee_(?:profile|meeting_profile|recommendation_followup_task|recommendations_dashboard|tasks_dashboard)|consultancy_(?:committee|attendance|attendance_approval)|(?:create|edit|delete)_committee(?:_meeting|_recommendation)?|manage_committee_(?:members|meeting_attendance)|export_committee_(?:recommendations|tasks)_csv)\.php$#D';
     public function __construct(private readonly string $projectRoot) {}
     public function dispatch(string $requestUri): void
     {
@@ -64,6 +66,23 @@ final class CompatibilityRouter
             require_once $this->projectRoot . '/role_check.php';
             require_once $this->projectRoot . '/db.php';
             (new \QualitySystem\Controllers\VisitFileController($conn, $this->projectRoot))->dispatch($path, $_SERVER['REQUEST_METHOD'] ?? 'GET');
+            return;
+        }
+        if (preg_match(self::MOVED, $path)) {
+            $id = is_string($_GET['id'] ?? null) && ctype_digit($_GET['id']) ? '/' . (int)$_GET['id'] : '';
+            header('Location: ' . match ($path) {
+                '/committee_profile.php' => '/committees' . $id,
+                '/committee_meeting_profile.php' => $id !== '' ? '/committees/meetings' . $id : '/committees',
+                '/committee_recommendations_dashboard.php', '/committee_tasks_dashboard.php' => '/committees/items',
+                default => '/committees',
+            }, true, 302);
+            return;
+        }
+        if ($path === '/committees' || str_starts_with($path, '/committees/')) {
+            require_once $this->projectRoot . '/auth_check.php';
+            require_once $this->projectRoot . '/role_check.php';
+            require_once $this->projectRoot . '/db.php';
+            (new \QualitySystem\Controllers\CommitteeController($conn, $this->projectRoot))->dispatch($path, $_SERVER['REQUEST_METHOD'] ?? 'GET');
             return;
         }
         if ($path === '/requirements' || str_starts_with($path, '/requirements/')) {

@@ -15,7 +15,7 @@ final class MajorPagesSmokeTest extends TestCase
         return array_map(static fn(string $file): array => [$file], [
             'home.php', 'dashboard.php', 'index.php', 'tasks.php', 'course_reports.php',
             'course_specifications.php', 'semester_reports.php', 'kpis.php', 'program_staff.php',
-            'committees.php', 'study_plans.php', 'program_specifications.php', 'health_check.php',
+            'study_plans.php', 'program_specifications.php', 'health_check.php',
         ]);
     }
 
