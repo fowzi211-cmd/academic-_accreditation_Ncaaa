@@ -17,6 +17,9 @@ $error = "";
 // ===============================
 $selected_kpi_id = $_GET["kpi_id"] ?? "";
 
+$programs = accessiblePrograms($conn);
+$selected_program_id = count($programs) === 1 ? array_key_first($programs) : (int)($_GET["program_id"] ?? 0);
+
 // ===============================
 // Load system settings for default year/semester
 // ===============================
@@ -67,6 +70,7 @@ $semesterReports = $reportStmt->fetchAll(PDO::FETCH_ASSOC);
 // ===============================
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $kpi_id = !empty($_POST["kpi_id"]) ? (int)$_POST["kpi_id"] : 0;
+    $selected_program_id = (int)($_POST["program_specification_id"] ?? 0);
     $academic_year = trim($_POST["academic_year"] ?? "");
     $semester = trim($_POST["semester"] ?? "");
 
@@ -85,6 +89,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
     if ($kpi_id === 0) {
         $error = "Please select a KPI.";
+    } elseif (!isset($programs[$selected_program_id])) {
+        $error = "Please select a program.";
     } elseif ($academic_year === "") {
         $error = "Academic year is required.";
     } elseif ($semester === "") {
@@ -94,6 +100,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             INSERT INTO kpi_results
             (
                 kpi_id,
+                program_specification_id,
                 academic_year,
                 semester,
                 target_value,
@@ -107,6 +114,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             VALUES
             (
                 :kpi_id,
+                :program_specification_id,
                 :academic_year,
                 :semester,
                 :target_value,
@@ -123,6 +131,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
         $stmt->execute([
             ":kpi_id" => $kpi_id,
+            ":program_specification_id" => $selected_program_id,
             ":academic_year" => $academic_year,
             ":semester" => $semester,
             ":target_value" => $target_value,
@@ -323,6 +332,16 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                     </div>
 
                     <div>
+                        <label>Program</label>
+                        <select name="program_specification_id" required>
+                            <option value="">-- Select Program --</option>
+                            <?php foreach ($programs as $programId => $programName): ?>
+                                <option value="<?php echo $programId; ?>"<?php if ($selected_program_id === $programId) echo " selected"; ?>><?php echo htmlspecialchars($programName); ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+
+                    <div>
                         <label>Status</label>
                         <select name="status">
                             <option value="Draft">Draft</option>
@@ -337,7 +356,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                         <label>Academic Year</label>
                         <input type="text" name="academic_year" required
                                value="<?php echo htmlspecialchars($default_academic_year); ?>"
-                               placeholder="Example: 2025-2026">
+                               list="academic_years" placeholder="Example: 2025-2026">
+                        <datalist id="academic_years"><?php foreach (academicYearNames($conn, array_keys($programs)) as $yearName): ?><option value="<?php echo htmlspecialchars($yearName); ?>"><?php endforeach; ?></datalist>
                     </div>
 
                     <div>

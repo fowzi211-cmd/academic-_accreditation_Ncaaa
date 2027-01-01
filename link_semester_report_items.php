@@ -159,6 +159,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["link_course_report"])
 // ===============================
 if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["link_kpi_result"])) {
     $kpi_result_id = !empty($_POST["kpi_result_id"]) ? (int)$_POST["kpi_result_id"] : 0;
+    if ($kpi_result_id > 0) {
+        requireKpiResultAccess($conn, $kpi_result_id);
+    }
     $notes = trim($_POST["kpi_result_notes"] ?? "");
 
     if ($kpi_result_id > 0) {
@@ -267,6 +270,7 @@ $kpiResultStmt = $conn->query("
         k.unit
     FROM kpi_results kr
     INNER JOIN kpis k ON kr.kpi_id = k.id
+    WHERE " . kpiResultScopeSql("kr") . "
     ORDER BY kr.id DESC
 ");
 $kpiResults = $kpiResultStmt->fetchAll(PDO::FETCH_ASSOC);

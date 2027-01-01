@@ -56,9 +56,9 @@ final class AnnualCycleRepository
         return array_column($this->rows("SELECT DISTINCT source_ref FROM improvement_actions WHERE program_specification_id = :program AND source_ref IS NOT NULL AND state <> 'Cancelled'", [':program' => $program]), 'source_ref');
     }
 
-    public function kpiResults(string $year): array
+    public function kpiResults(int $program, string $year): array
     {
-        return $this->rows('SELECT r.id, r.semester, r.target_value, r.actual_value, r.analysis, r.improvement_action, r.status, k.kpi_code, k.kpi_name, k.unit FROM kpi_results r JOIN kpis k ON k.id = r.kpi_id WHERE r.academic_year = :year ORDER BY k.kpi_code, r.id', [':year' => $year]);
+        return $this->rows('SELECT r.id, r.semester, r.target_value, r.actual_value, r.analysis, r.improvement_action, r.status, k.kpi_code, k.kpi_name, k.unit FROM kpi_results r JOIN kpis k ON k.id = r.kpi_id WHERE r.program_specification_id = :program AND r.academic_year = :year ORDER BY k.kpi_code, r.id', [':program' => $program, ':year' => $year]);
     }
 
     /** Course reports of the program's courses in one year. */

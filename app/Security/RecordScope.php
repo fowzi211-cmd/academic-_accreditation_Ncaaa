@@ -40,6 +40,14 @@ final class RecordScope
             . " OR $alias.program_specification_id IN (" . self::grantedPrograms($userId) . '))';
     }
 
+    /** Results without a program are left to the global roles, who assign them. */
+    public static function kpiResults(string $role, int $userId, string $alias): string
+    {
+        self::assertAlias($alias);
+        if (self::isGlobal($role)) return '(1=1)';
+        return "($alias.program_specification_id IN (" . self::grantedPrograms($userId) . '))';
+    }
+
     private static function grantedPrograms(int $userId): string
     {
         return "SELECT program_specification_id FROM user_program_access WHERE user_id = $userId";
