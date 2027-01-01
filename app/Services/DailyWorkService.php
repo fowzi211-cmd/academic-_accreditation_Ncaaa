@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace QualitySystem\Services;
 
 use PDO;
+use QualitySystem\Domain\AcademicYear\AcademicYearRules;
 use QualitySystem\Domain\DailyWork\DailyWork;
 use QualitySystem\Domain\Requirement\RequirementRules;
 use QualitySystem\Repositories\AnnualCycleRepository;
@@ -91,6 +92,12 @@ final class DailyWorkService
         return ['people' => $people, 'unassigned' => $unassigned, 'unready' => $unready];
     }
 
+    /** Whether planners still have to add an academic year. Programs are taken together, since older versions stay without new years. */
+    public function yearGap(?string $today = null): ?string
+    {
+        return $this->boards() === [] ? null : AcademicYearRules::gap(array_merge(...array_column($this->boards(), 'years')), $today ?? date('Y-m-d'));
+    }
+
     /** Current-year requirements of each program in reach. Programs without a year come back empty. */
     private function boards(): array
     {
@@ -98,8 +105,9 @@ final class DailyWorkService
         $this->boards = [];
         foreach ($this->requirements->programs($this->role, $this->userId) as $program) {
             $id = (int)$program['id'];
-            $cycle = DailyWork::currentCycle($this->requirements->cycles($id), date('Y-m-d'));
-            $this->boards[] = ['name' => trim($program['program_name'] . ' ' . $program['program_code'] . ' ' . $program['specification_version']), 'query' => $cycle !== null ? "?program=$id&cycle=" . (int)$cycle['id'] : "?program=$id", 'rows' => $cycle !== null ? $this->requirements->board($id, $cycle) : []];
+            $years = $this->requirements->cycles($id);
+            $cycle = DailyWork::currentCycle($years, date('Y-m-d'));
+            $this->boards[] = ['years' => $years, 'name' => trim($program['program_name'] . ' ' . $program['program_code'] . ' ' . $program['specification_version']), 'query' => $cycle !== null ? "?program=$id&cycle=" . (int)$cycle['id'] : "?program=$id", 'rows' => $cycle !== null ? $this->requirements->board($id, $cycle) : []];
         }
         return $this->boards;
     }

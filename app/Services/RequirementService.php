@@ -135,18 +135,6 @@ final class RequirementService
         $this->change($row, $program, $cycle, 'planned', fn(int $record) => $this->repo->updateRecord($record, ['owner_user_id' => $owner, 'due_date' => $due, 'not_applicable_reason' => !empty($input['not_applicable']) ? $reason : null]));
     }
 
-    public function saveCycle(int $program, array $input): void
-    {
-        $this->require('plan');
-        $text = static fn(string $key): string => is_string($input[$key] ?? null) ? trim($input[$key]) : '';
-        $problems = [];
-        if (!preg_match('/^[\p{L}\p{N}][\p{L}\p{N} \/-]{0,19}$/u', $text('label'))) $problems[] = ['error_cycle_label'];
-        if (!self::isDate($text('starts_on')) || !self::isDate($text('ends_on')) || $text('starts_on') >= $text('ends_on')) $problems[] = ['error_cycle_dates'];
-        if ($problems) throw new DocumentValidationException($problems);
-        $this->repo->saveCycle($program, $text('label'), $text('starts_on'), $text('ends_on'));
-        $this->audit('cycle_saved', null, ['program' => $program, 'cycle' => $text('label')]);
-    }
-
     public function saveResponsibilities(int $program, array $input): void
     {
         $this->require('plan');

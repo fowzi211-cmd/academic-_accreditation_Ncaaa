@@ -8,6 +8,7 @@ require_once dirname(__DIR__, 2) . '/security.php';
 require_once dirname(__DIR__, 2) . '/storage.php';
 
 use PDO;
+use QualitySystem\Domain\DailyWork\DailyWork;
 use QualitySystem\Domain\Requirement\RequirementRules;
 use QualitySystem\Repositories\ActivityRepository;
 use QualitySystem\Repositories\GovernedDocumentRepository;
@@ -49,7 +50,7 @@ final class RequirementController
             if ($path === '/requirements') { $this->index(); return; }
             if ($path === '/requirements/export') $this->export();
             if ($path === '/requirements/setup') { $this->setup(); return; }
-            if (preg_match('#^/requirements/setup/(cycle|responsibilities|suggestions)$#D', $path, $match)) { $this->saveSetup($match[1], $post); return; }
+            if (preg_match('#^/requirements/setup/(responsibilities|suggestions)$#D', $path, $match)) { $this->saveSetup($match[1], $post); return; }
             if ($path === '/requirements/new') { $this->definition(null, $post); return; }
             if (!preg_match('#^/requirements/([1-9]\d{0,9})(?:/(definition|file|link|unlink|review|settings))?$#D', $path, $match)) $this->abort(404, 'error_requirement_missing');
             $id = (int)$match[1];
@@ -80,7 +81,7 @@ final class RequirementController
         }
     }
 
-    /** Program and cycle come from the address or form, then from the session, then default to the newest. */
+    /** Program and cycle come from the address or form, then from the session, then default to the current year. */
     private function choosePeriod(): void
     {
         $this->programs = $this->repo->programs($this->role, $this->userId);
@@ -92,7 +93,7 @@ final class RequirementController
         if ($this->program === 0) $this->abort(404, 'error_no_program');
         $_SESSION['requirements_program'] = $this->program;
         $this->cycles = $this->repo->cycles($this->program);
-        $this->cycle = $this->cycles[0] ?? null;
+        $this->cycle = DailyWork::currentCycle($this->cycles, date('Y-m-d'));
         $askedCycle = $_POST['cycle'] ?? $_GET['cycle'] ?? null;
         foreach ($this->cycles as $cycle) if (is_string($askedCycle) && (int)$askedCycle === (int)$cycle['id']) $this->cycle = $cycle;
     }
@@ -146,7 +147,6 @@ final class RequirementController
         $this->mustPost($post);
         try {
             match ($part) {
-                'cycle' => $this->service->saveCycle($this->program, $_POST),
                 'responsibilities' => $this->service->saveResponsibilities($this->program, $_POST),
                 'suggestions' => $this->service->loadSuggestions(),
             };
