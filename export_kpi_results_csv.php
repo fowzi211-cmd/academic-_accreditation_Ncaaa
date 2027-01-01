@@ -7,6 +7,7 @@ requireRole(["Admin", "Quality Coordinator", "Program Leader", "Reviewer"]);
 
 // Read filters from kpi_results.php
 $filter_kpi_id = $_GET["kpi_id"] ?? "";
+$filter_program = is_string($_GET["program"] ?? null) ? $_GET["program"] : "";
 
 $sql = "
     SELECT 
@@ -29,19 +30,26 @@ $sql = "
         k.unit,
         k.responsible_person,
 
-        sr.report_title AS semester_report_title
+        sr.report_title AS semester_report_title,
+        TRIM(CONCAT(COALESCE(ps.program_name, ''), ' ', COALESCE(ps.program_code, ''))) AS program
 
     FROM kpi_results kr
     INNER JOIN kpis k ON kr.kpi_id = k.id
     LEFT JOIN semester_reports sr ON kr.linked_semester_report_id = sr.id
-    WHERE 1 = 1
-";
+    LEFT JOIN program_specifications ps ON ps.id = kr.program_specification_id
+    WHERE " . kpiResultScopeSql("kr");
 
 $params = [];
 
 if ($filter_kpi_id !== "") {
     $sql .= " AND kr.kpi_id = :kpi_id";
     $params[":kpi_id"] = $filter_kpi_id;
+}
+if ($filter_program === "none") {
+    $sql .= " AND kr.program_specification_id IS NULL";
+} elseif ($filter_program !== "") {
+    $sql .= " AND kr.program_specification_id = :program";
+    $params[":program"] = (int)$filter_program;
 }
 
 $sql .= "
@@ -72,6 +80,7 @@ fputcsv($output, [
     "KPI Description",
     "Measurement Method",
     "Responsible Person",
+    "Program",
     "Academic Year",
     "Semester",
     "Target Value",
@@ -95,6 +104,7 @@ foreach ($rows as $row) {
         $row["kpi_description"],
         $row["measurement_method"],
         $row["responsible_person"],
+        $row["program"],
         $row["academic_year"],
         $row["semester"],
         $row["target_value"],

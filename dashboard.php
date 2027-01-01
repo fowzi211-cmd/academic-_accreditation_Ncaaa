@@ -94,18 +94,18 @@ $activeKpis = $conn->query("
     WHERE status = 'Active'
 ")->fetchColumn();
 
-$totalKpiResults = $conn->query("SELECT COUNT(*) FROM kpi_results")->fetchColumn();
+$totalKpiResults = $conn->query("SELECT COUNT(*) FROM kpi_results kr WHERE " . kpiResultScopeSql("kr"))->fetchColumn();
 
 $approvedKpiResults = $conn->query("
     SELECT COUNT(*)
-    FROM kpi_results
-    WHERE status = 'Approved'
+    FROM kpi_results kr
+    WHERE kr.status = 'Approved' AND " . kpiResultScopeSql('kr') . "
 ")->fetchColumn();
 
 $kpiResultsBelowTarget = $conn->query("
     SELECT COUNT(*)
-    FROM kpi_results
-    WHERE achievement_percentage < 100
+    FROM kpi_results kr
+    WHERE kr.achievement_percentage < 100 AND " . kpiResultScopeSql('kr') . "
 ")->fetchColumn();
 
 // ===============================
@@ -131,10 +131,10 @@ $kpiAchievementStmt = $conn->query("
     FROM kpis k
     LEFT JOIN kpi_results kr 
         ON kr.id = (
-            SELECT kr2.id
-            FROM kpi_results kr2
-            WHERE kr2.kpi_id = k.id
-            ORDER BY kr2.id DESC
+            SELECT latest.id
+            FROM kpi_results latest
+            WHERE latest.kpi_id = k.id AND " . kpiResultScopeSql('latest') . "
+            ORDER BY latest.id DESC
             LIMIT 1
         )
     WHERE k.status = 'Active'
@@ -158,9 +158,12 @@ $latestKpiResultsStmt = $conn->query("
         kr.updated_at,
         k.kpi_code,
         k.kpi_name,
-        k.unit
+        k.unit,
+        ps.program_name
     FROM kpi_results kr
     INNER JOIN kpis k ON kr.kpi_id = k.id
+    LEFT JOIN program_specifications ps ON ps.id = kr.program_specification_id
+    WHERE " . kpiResultScopeSql('kr') . "
     ORDER BY kr.id DESC
     LIMIT 5
 ");
@@ -798,7 +801,7 @@ function getAchievementClass($achievement) {
                         <tr>
                             <td>
                                 <strong><?php echo htmlspecialchars($row["kpi_code"]); ?></strong><br>
-                                <?php echo htmlspecialchars($row["kpi_name"]); ?>
+                                <?php echo htmlspecialchars($row["kpi_name"]); ?><br><small><?php echo htmlspecialchars($row["program_name"] ?? "Program not set"); ?></small>
                             </td>
 
                             <td class="<?php echo htmlspecialchars($achievementClass); ?>">

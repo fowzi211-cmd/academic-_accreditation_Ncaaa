@@ -13,6 +13,9 @@ requireRole(["Admin", "Quality Coordinator", "Program Leader", "Reviewer"]);
 // Read optional KPI filter
 // ===============================
 $filter_kpi_id = $_GET["kpi_id"] ?? "";
+// "none" lists older results that still need a program.
+$filter_program = is_string($_GET["program"] ?? null) ? $_GET["program"] : "";
+$programs = accessiblePrograms($conn);
 
 // ===============================
 // Pagination settings
@@ -40,12 +43,18 @@ $kpis = $kpiStmt->fetchAll(PDO::FETCH_ASSOC);
 // ===============================
 // Build WHERE clause
 // ===============================
-$whereSql = " WHERE 1 = 1 ";
+$whereSql = " WHERE " . kpiResultScopeSql("kr");
 $params = [];
 
 if ($filter_kpi_id !== "") {
     $whereSql .= " AND kr.kpi_id = :kpi_id";
     $params[":kpi_id"] = $filter_kpi_id;
+}
+if ($filter_program === "none") {
+    $whereSql .= " AND kr.program_specification_id IS NULL";
+} elseif ($filter_program !== "") {
+    $whereSql .= " AND kr.program_specification_id = :program";
+    $params[":program"] = (int)$filter_program;
 }
 
 // ===============================
@@ -55,6 +64,7 @@ $fromSql = "
     FROM kpi_results kr
     INNER JOIN kpis k ON kr.kpi_id = k.id
     LEFT JOIN semester_reports sr ON kr.linked_semester_report_id = sr.id
+    LEFT JOIN program_specifications ps ON ps.id = kr.program_specification_id
 ";
 
 // ===============================
@@ -107,7 +117,9 @@ $sql = "
         k.unit,
         k.responsible_person,
 
-        sr.report_title AS semester_report_title
+        sr.report_title AS semester_report_title,
+        ps.program_name,
+        ps.program_code
 
     $fromSql
     $whereSql
@@ -278,6 +290,15 @@ function buildPaginationUrl($pageNumber) {
                 <?php endforeach; ?>
             </select>
 
+            <label>Program</label>
+            <select name="program">
+                <option value="">All programs</option>
+                <?php foreach ($programs as $programId => $programName): ?>
+                    <option value="<?php echo $programId; ?>"<?php if ($filter_program === (string)$programId) echo " selected"; ?>><?php echo htmlspecialchars($programName); ?></option>
+                <?php endforeach; ?>
+                <?php if (hasGlobalRecordAccess()): ?><option value="none"<?php if ($filter_program === "none") echo " selected"; ?>>Program not set</option><?php endif; ?>
+            </select>
+
             <div class="filter-actions">
                 <button type="submit" class="btn">Apply Filter</button>
                 <a href="kpi_results.php" class="btn btn-secondary">Clear Filter</a>
@@ -311,6 +332,7 @@ function buildPaginationUrl($pageNumber) {
         <tr>
             <th>ID</th>
             <th>KPI</th>
+            <th>Program</th>
             <th>Academic Period</th>
             <th>Target</th>
             <th>Actual</th>
@@ -346,6 +368,15 @@ function buildPaginationUrl($pageNumber) {
                             Responsible:
                             <?php echo htmlspecialchars($row["responsible_person"] ?? ""); ?>
                         </span>
+                    </td>
+
+                    <td>
+                        <?php if ($row["program_name"] !== null): ?>
+                            <?php echo htmlspecialchars(trim($row["program_name"] . " " . $row["program_code"])); ?>
+                        <?php else: ?>
+                            <strong class="bad">Program not set</strong><br>
+                            <span class="small-text">Edit this result and choose its program, otherwise it is left out of program reports.</span>
+                        <?php endif; ?>
                     </td>
 
                     <td>
@@ -400,7 +431,7 @@ function buildPaginationUrl($pageNumber) {
         <?php else: ?>
 
             <tr>
-                <td colspan="11">No KPI results found.</td>
+                <td colspan="12">No KPI results found.</td>
             </tr>
 
         <?php endif; ?>

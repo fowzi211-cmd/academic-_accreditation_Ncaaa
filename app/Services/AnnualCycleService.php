@@ -39,7 +39,7 @@ final class AnnualCycleService
     {
         $used = array_flip($this->repo->usedReferences($program));
         $found = [];
-        foreach ($this->repo->kpiResults($cycle['label']) as $result) {
+        foreach ($this->repo->kpiResults($program, $cycle['label']) as $result) {
             if ($result['status'] === 'Draft' || $result['actual_value'] === null || (float)$result['actual_value'] >= (float)$result['target_value']) continue;
             $found['kpi:' . $result['id']] = ['source_type' => 'kpi', 'title' => $result['kpi_code'] . ' ' . $result['kpi_name'], 'text' => trim((string)$result['improvement_action']), 'reason' => trim((string)$result['analysis']), 'target' => $result['target_value'], 'actual' => $result['actual_value'], 'unit' => (string)$result['unit'], 'criterion' => '1-2-2'];
         }

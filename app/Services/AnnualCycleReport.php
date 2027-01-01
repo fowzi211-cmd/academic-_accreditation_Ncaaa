@@ -33,7 +33,7 @@ final class AnnualCycleReport
             $tables['courses'] = $rows;
         }
 
-        $results = array_filter($repo->kpiResults($cycle['label']), static fn(array $row): bool => $row['status'] !== 'Draft');
+        $results = array_filter($repo->kpiResults($program, $cycle['label']), static fn(array $row): bool => $row['status'] !== 'Draft');
         if ($results) {
             $rows = [[$t('kpi'), $t('semester'), $t('kpi_target'), $t('kpi_actual'), $t('kpi_analysis')]];
             foreach ($results as $result) $rows[] = [$result['kpi_code'] . ' ' . $result['kpi_name'], (string)$result['semester'], $result['target_value'] . ' ' . $result['unit'], $result['actual_value'] . ' ' . $result['unit'], (string)$result['analysis'] ?: '—'];

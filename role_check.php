@@ -101,6 +101,32 @@ function taskScopeSql(string $alias): string {
     return \QualitySystem\Security\RecordScope::tasks((string)($_SESSION['role'] ?? ''), (int)($_SESSION['user_id'] ?? 0), $alias);
 }
 
+function kpiResultScopeSql(string $alias): string {
+    return \QualitySystem\Security\RecordScope::kpiResults((string)($_SESSION['role'] ?? ''), (int)($_SESSION['user_id'] ?? 0), $alias);
+}
+
+function requireKpiResultAccess(PDO $conn, int $kpiResultId): void {
+    if (hasGlobalRecordAccess()) return;
+    $statement = $conn->prepare('SELECT 1 FROM kpi_results kr WHERE kr.id = :result AND ' . kpiResultScopeSql('kr') . ' LIMIT 1');
+    $statement->execute([':result' => $kpiResultId]);
+    if (!$statement->fetchColumn()) { http_response_code(404); exit('KPI result not found.'); }
+}
+
+/** Programs the signed-in user may work on, newest first, as id => name. */
+function accessiblePrograms(PDO $conn): array {
+    $programs = [];
+    foreach ((new \QualitySystem\Repositories\RequirementRepository($conn))->programs((string)($_SESSION['role'] ?? ''), (int)($_SESSION['user_id'] ?? 0)) as $program) {
+        $programs[(int)$program['id']] = trim($program['program_name'] . ' ' . $program['program_code']);
+    }
+    return $programs;
+}
+
+/** Names of the academic years set for these programs, so that other records use the same name. */
+function academicYearNames(PDO $conn, array $programIds): array {
+    if ($programIds === []) return [];
+    return $conn->query('SELECT DISTINCT label FROM criterion_cycles WHERE program_specification_id IN (' . implode(',', array_map('intval', $programIds)) . ') ORDER BY label DESC')->fetchAll(PDO::FETCH_COLUMN);
+}
+
 function hasGlobalRecordAccess(): bool {
     return \QualitySystem\Security\RecordScope::isGlobal((string)($_SESSION['role'] ?? ''));
 }
