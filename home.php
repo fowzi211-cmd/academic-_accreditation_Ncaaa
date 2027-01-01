@@ -14,7 +14,7 @@ $userRole = $_SESSION["role"] ?? "";
 
 // The home page must still open if today's work cannot be read.
 try {
-    $dailyWork = (new \QualitySystem\Services\DailyWorkService($conn, (string)$userRole, (int)$_SESSION["user_id"], "en"))->mine();
+    $dailyWork = (new \QualitySystem\Services\DailyWorkService($conn, (string)$userRole, (int)$_SESSION["user_id"], \QualitySystem\Support\Translator::fromRequest()->language))->mine();
 } catch (Throwable $error) {
     error_log("Daily work: " . $error->getMessage());
     $dailyWork = null;

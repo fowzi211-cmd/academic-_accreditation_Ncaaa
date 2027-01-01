@@ -175,7 +175,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 <h2>User Identity</h2>
 
                 <label>Full Name</label>
-                <input type="text" name="full_name" required placeholder="Example: Dr. Fowzi">
+                <input type="text" name="full_name" required placeholder="Example: Dr. Name Surname">
 
                 <label>Email</label>
                 <input type="email" name="email" required placeholder="example@domain.com">

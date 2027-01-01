@@ -22,6 +22,7 @@ final class CompatibilityRouter
             require_once $this->projectRoot . '/auth_check.php';
             require_once $this->projectRoot . '/role_check.php';
             require_once $this->projectRoot . '/db.php';
+            if (!preg_match('#/(?:download|source|pdf|export)#', $path)) \QualitySystem\Support\PageTranslation::start();
             (new \QualitySystem\Controllers\TaskController($conn, $this->projectRoot))->dispatch($path, $_SERVER['REQUEST_METHOD'] ?? 'GET');
             return;
         }
@@ -29,6 +30,7 @@ final class CompatibilityRouter
             require_once $this->projectRoot . '/auth_check.php';
             require_once $this->projectRoot . '/role_check.php';
             require_once $this->projectRoot . '/db.php';
+            if (!preg_match('#/(?:download|source|pdf|export)#', $path)) \QualitySystem\Support\PageTranslation::start();
             (new \QualitySystem\Controllers\ProgramSpecificationController($conn, $this->projectRoot))->dispatch($path, $_SERVER['REQUEST_METHOD'] ?? 'GET');
             return;
         }
@@ -36,6 +38,7 @@ final class CompatibilityRouter
             require_once $this->projectRoot . '/auth_check.php';
             require_once $this->projectRoot . '/role_check.php';
             require_once $this->projectRoot . '/db.php';
+            if (!preg_match('#/(?:download|source|pdf|export)#', $path)) \QualitySystem\Support\PageTranslation::start();
             (new \QualitySystem\Controllers\ProgramManualController($conn, $this->projectRoot))->dispatch($path, $_SERVER['REQUEST_METHOD'] ?? 'GET');
             return;
         }
@@ -107,6 +110,7 @@ final class CompatibilityRouter
         }
         if ($path === '/course-reports' || str_starts_with($path, '/course-reports/')) {
             require_once $this->projectRoot . '/auth_check.php';require_once $this->projectRoot . '/role_check.php';require_once $this->projectRoot . '/db.php';
+            if (!preg_match('#/(?:download|source|pdf|export)#', $path)) \QualitySystem\Support\PageTranslation::start();
             (new \QualitySystem\Controllers\CourseReportController($conn,$this->projectRoot))->dispatch($path,$_SERVER['REQUEST_METHOD']??'GET');return;
         }
         if (str_contains($path, "\0") || str_contains($path, '..') || preg_match('#^/(?:database|tests|scripts|app|vendor)(?:/|$)#i', $path)) { http_response_code(404); exit('Not found.'); }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace QualitySystem\Services;
 
+use QualitySystem\Domain\Requirement\RequirementCatalogue;
 use QualitySystem\Domain\Requirement\RequirementRules;
 use QualitySystem\Support\Translator;
 use QualitySystem\Support\WordDocument;
@@ -23,7 +24,7 @@ final class RequirementGapReport
         $word->paragraph($title, 'Title');
 
         $standards = [];
-        foreach ($rows as $row) $standards[$row['standard_code'] . ' - ' . $row['standard_title']][] = $row;
+        foreach ($rows as $row) $standards[RequirementCatalogue::standardName((string)$row['standard_code'], (string)$row['standard_title'], $this->t->language, ' - ')][] = $row;
         $summary = [[$t->get('standard'), $t->get('requirements_count'), $t->get('state_complete'), $t->get('state_late'), $t->get('readiness')]];
         foreach ($standards as $name => $items) {
             $states = array_column($items, 'state');

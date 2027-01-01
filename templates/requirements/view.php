@@ -14,7 +14,7 @@ $reviewable = array_sum(array_column($row['links'], 'file_count')) > 0 || ($row[
 <p><bdi><?= $h($row['substandard_code']) ?></bdi> <?= $h(RequirementCatalogue::criterionTitle($row['substandard_code'], $tr->language) ?? '') ?><?= $row['essential'] ? ' <span class="badge badge-info">' . $t('essential') . '</span>' : '' ?></p>
 <h1><?= $h($pageTitle) ?></h1>
 <p><span class="badge badge-<?= $class ?>"><?= $t('reqstate_' . $row['state']) ?></span><?= $row['late'] ? ' <strong class="is-late">' . $t('overdue') . '</strong>' : '' ?></p>
-<p class="doc-hint" dir="ltr" lang="en"><?= $h(rtrim((string)$row['substandard_text'], ' *')) ?></p>
+<?php if ($tr->language === 'en'): ?><p class="doc-hint" dir="ltr" lang="en"><?= $h(rtrim((string)$row['substandard_text'], ' *')) ?></p><?php endif; ?>
 <?php if ($annualBlocked): ?><p class="doc-note"><?= $t('no_cycle') ?></p><?php endif; ?>
 <div class="doc-columns"><div>
 <section class="doc-body"><h2><?= $t('proof') ?></h2>

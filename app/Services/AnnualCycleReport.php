@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace QualitySystem\Services;
 
 use PDO;
+use QualitySystem\Domain\Requirement\RequirementCatalogue;
 use QualitySystem\Domain\Activity\ActivityRules;
 use QualitySystem\Domain\AnnualCycle\AnnualCycleRules;
 use QualitySystem\Domain\Requirement\RequirementRules;
@@ -49,7 +50,7 @@ final class AnnualCycleReport
         }
 
         $standards = [];
-        foreach ((new RequirementRepository($this->pdo))->board($program, $cycle) as $row) $standards[$row['standard_code'] . ' · ' . $row['standard_title']][] = $row['state'];
+        foreach ((new RequirementRepository($this->pdo))->board($program, $cycle) as $row) $standards[RequirementCatalogue::standardName((string)$row['standard_code'], (string)$row['standard_title'], $this->t->language)][] = $row['state'];
         if ($standards) {
             $rows = [[$t('standard'), $t('requirements_done'), $t('percent')]];
             foreach ($standards as $name => $states) $rows[] = [$name, count(array_keys($states, 'complete', true)) . '/' . count(array_diff($states, ['not_applicable'])), RequirementRules::percent($states) . '%'];

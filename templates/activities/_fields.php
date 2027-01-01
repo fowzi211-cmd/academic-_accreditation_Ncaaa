@@ -4,7 +4,7 @@ use QualitySystem\Domain\Activity\ActivityRules;
 use QualitySystem\Domain\Requirement\RequirementCatalogue;
 $typed = static fn(string $key, string $default = ''): string => (string)(is_scalar($input[$key] ?? null) ? $input[$key] : $default);
 $standards = [];
-foreach ($criteria as $criterion) $standards[$criterion['standard_code'] . ' · ' . $criterion['standard_title']][] = $criterion;
+foreach ($criteria as $criterion) $standards[RequirementCatalogue::standardName((string)$criterion['standard_code'], (string)$criterion['standard_title'], $tr->language)][] = $criterion;
 ?>
 <div class="doc-grid"><label class="is-wide"><?= $t('activity_title') ?> *<input name="title" required maxlength="200" value="<?= $h($typed('title')) ?>" placeholder="<?= $t('activity_title_example') ?>"></label>
 <label><?= $t('activity_type') ?> *<select name="type_key" required><option value=""><?= $t('select') ?></option><?php foreach (array_keys(ActivityRules::TYPES) as $type): ?><option value="<?= $type ?>"<?= $typed('type_key') === $type ? ' selected' : '' ?>><?= $t("activity_type_$type") ?></option><?php endforeach; ?></select></label>

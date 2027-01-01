@@ -9,3 +9,5 @@ if (!isset($_SESSION["user_id"])) {
     header('Location: /login.php');
     exit;
 }
+
+\QualitySystem\Support\PageTranslation::start((string)($_SERVER['SCRIPT_FILENAME'] ?? ''));
