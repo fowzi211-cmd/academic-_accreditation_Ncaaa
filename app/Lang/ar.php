@@ -1057,6 +1057,7 @@ return [
     'nav_group_operations' => 'التشغيل',
     'nav_group_help' => 'المساعدة',
     'nav_main' => 'القائمة الرئيسية',
+    'nav_menu' => 'القائمة',
     'nav_account' => 'الحساب',
     'nav_log_out' => 'تسجيل الخروج',
     'nav_signed_in' => 'دخلت باسم',

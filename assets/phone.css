@@ -1,0 +1,52 @@
+/* Older pages on a phone. Loaded after the styles of the page, on narrow screens only.
+   Pages with class "documents" have their own layout; of them only the menu is affected. */
+body:not(.documents){margin:10px;overflow-wrap:break-word}
+body:not(.documents) :is(main,.container,.page,.wrap,.wrapper,.content){width:auto;max-width:100%;min-width:0;margin-inline:0;box-sizing:border-box}
+body:not(.documents) .app-nav{margin-inline:0}
+body:not(.documents) h1{font-size:1.4rem;line-height:1.35}
+body:not(.documents) h2{font-size:1.15rem}
+body:not(.documents) :is(img,svg,canvas,video,iframe){max-width:100%;height:auto}
+body:not(.documents) :is(pre,code){white-space:pre-wrap;overflow-wrap:anywhere}
+
+/* Columns beside each other become one column; number cards stay in pairs. */
+body:not(.documents) :is(.form-grid,.filter-grid,.filter-form,.dashboard-grid,.workflow-grid,.two-column,.cards,.module-grid,.button-grid,[class*="-grid"]:not(.summary-grid,:has(>.dashboard-card,>.summary-card))){grid-template-columns:minmax(0,1fr)!important}
+body:not(.documents) :is(.summary-grid,.summary-cards,.dashboard-cards,.dashboard-grid:has(>.summary-card),.dashboard-grid:has(>.dashboard-card .dashboard-number)){grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px}
+body:not(.documents) :is(.panel,.card,.summary-card,.page-header,.cover,.filter-box,.form-section,.dashboard-card){min-width:0;max-width:100%;box-sizing:border-box}
+body:not(.documents) :is(.panel,.page-header,.cover){padding:14px}
+body:not(.documents) [style*="grid-column"]{grid-column:auto!important}
+
+/* Large enough to tap, and 16px keeps the phone from zooming in on a field. */
+body:not(.documents) :is(input,select,textarea):not([type=checkbox],[type=radio],[type=hidden]){width:100%!important;max-width:100%;min-width:0;min-height:42px;font-size:16px;box-sizing:border-box}
+body:not(.documents) :is(input[type=checkbox],input[type=radio]){min-width:20px;min-height:20px}
+body:not(.documents) form{max-width:100%;min-width:0;box-sizing:border-box}
+body:not(.documents) :is(.btn,button,.pagination a,.pagination span,input[type=submit]){min-height:40px;box-sizing:border-box;font-size:14px;max-width:100%;white-space:normal}
+body:not(.documents) a.btn{display:inline-flex;align-items:center}
+body:not(.documents) .badge{white-space:normal}
+
+/* A table that stays a table scrolls inside its own frame. */
+body:not(.documents) table{display:block;width:100%!important;min-width:0!important;max-width:100%;overflow-x:auto;box-sizing:border-box;font-size:14px}
+body:not(.documents) :is(th,td){width:auto!important;min-width:0!important}
+body:not(.documents) table:not(.phone-cards) :is(th,td):not([colspan]){min-width:84px!important}
+
+/* Lists with several columns: each row becomes a card. The labels come from phone.js. */
+body:not(.documents) .phone-cards{border:0;background:none;overflow:visible}
+body:not(.documents) .phone-cards :is(caption,thead,tbody,tfoot){display:block}
+body:not(.documents) .phone-cards .phone-head{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+body:not(.documents) .phone-cards tr:not(.phone-head){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px;margin-block-end:12px;padding:12px;background:#fff;border:1px solid #d7dce1;border-radius:10px}
+body:not(.documents) .phone-cards tr:not(.phone-head)>:is(td,th){display:block;padding:0;border:0;background:none;color:#222;text-align:start;white-space:normal;overflow-wrap:anywhere}
+body:not(.documents) .phone-cards :is(.phone-wide,[colspan]){grid-column:1/-1}
+body:not(.documents) .phone-cards tr:not(.phone-head)>.phone-empty{display:none}
+body:not(.documents) .phone-cards [data-label]::before{content:attr(data-label);display:block;margin-block-end:2px;color:#55606b;font-size:12px;font-weight:400}
+
+[dir=rtl] body:not(.documents) :is(.phone-cards,.phone-pairs) tr:not(.phone-head)>:is(td,th){text-align:right}
+
+/* Names and values: one pair on a line. */
+body:not(.documents) .phone-pairs :is(thead,tbody){display:block}
+body:not(.documents) .phone-pairs tr{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr)}
+body:not(.documents) .phone-pairs :is(th,td){min-width:0!important;overflow-wrap:anywhere}
+
+/* The menu opens with one button. */
+.app-nav.has-toggle .app-nav__toggle{display:flex;justify-content:space-between;align-items:center;grid-column:1/-1;min-height:44px;padding:0 12px;border:0;border-radius:8px;background:#eef2f5;color:#243447;font:inherit;font-weight:650;cursor:pointer}
+.app-nav.has-toggle .app-nav__toggle::after{content:"☰";font-size:1.2em}
+.app-nav.has-toggle.is-open .app-nav__toggle::after{content:"✕"}
+.app-nav.has-toggle:not(.is-open) .app-nav__row>:is(details,.app-nav__language){display:none}
