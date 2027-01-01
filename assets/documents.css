@@ -49,3 +49,8 @@
 .doc-columns>div>section{margin-block-end:1rem}.doc-next h3{font-size:1rem}
 /* Today's work */
 .daily-list{margin-block:0}.daily-list li>div{min-width:0;overflow-wrap:anywhere}.daily-due{flex:none;text-align:end}.daily-list li:last-child{border-block-end:0}
+
+/* Annual quality cycle */
+.year-steps{padding-inline-start:1.4rem;margin:0}.year-steps>li{border-block-end:1px solid #e1e5e9;padding-block:.5rem}.year-steps summary{cursor:pointer}
+.year-step{display:inline-grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr) 7rem 9rem;gap:.8rem;align-items:center;width:calc(100% - 1.5rem);vertical-align:middle}.year-step .badge{justify-self:start}
+@media(max-width:700px){.year-step{grid-template-columns:1fr 1fr;gap:.2rem .8rem}}

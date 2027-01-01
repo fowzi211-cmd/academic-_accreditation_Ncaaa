@@ -38,6 +38,14 @@ final class UploadedDocument
         return $folder . '/' . $name;
     }
 
+    /** Keeps a document the platform produced and returns its key. */
+    public static function keep(string $bytes, string $extension, string $folder): string
+    {
+        $name = bin2hex(random_bytes(24)) . '.' . $extension;
+        if (file_put_contents(ensureStorageDirectory($folder) . DIRECTORY_SEPARATOR . $name, $bytes) !== strlen($bytes)) throw new RuntimeException('The file could not be stored.');
+        return $folder . '/' . $name;
+    }
+
     public static function remove(string $key): void
     {
         $path = storagePath($key);
