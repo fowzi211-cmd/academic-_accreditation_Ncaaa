@@ -139,7 +139,7 @@ final class GovernedDocumentRepository
         $statement = $this->pdo->prepare("SELECT m.id, m.meeting_title, m.meeting_date, m.required_quorum_count, c.committee_name, c.quorum_percent,
                 (SELECT COUNT(*) FROM committee_members x WHERE x.committee_id = c.id AND x.status = 'Active') member_count,
                 (SELECT COUNT(*) FROM committee_meeting_attendance a WHERE a.meeting_id = m.id) listed_count,
-                (SELECT COUNT(*) FROM committee_meeting_attendance a WHERE a.meeting_id = m.id AND a.attendance_status = 'Present') present_count
+                (SELECT COUNT(*) FROM committee_meeting_attendance a WHERE a.meeting_id = m.id AND a.attendance_status IN ('Present', 'Online')) present_count
             FROM committee_meetings m JOIN committees c ON c.id = m.committee_id
             WHERE m.meeting_date <= CURDATE() AND COALESCE(m.status, '') <> 'Cancelled'" . ($meetingId !== null ? ' AND m.id = :id' : '') . '
             ORDER BY m.meeting_date DESC, m.id DESC LIMIT 300');

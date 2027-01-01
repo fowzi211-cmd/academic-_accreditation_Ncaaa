@@ -25,17 +25,6 @@ final class DailyWorkRepository
         return $this->rows('SELECT t.id, t.assigned_user_id, u.full_name, t.due_date FROM tasks t LEFT JOIN users u ON u.id = t.assigned_user_id WHERE ' . self::OPEN_TASK . ' AND ' . RecordScope::tasks($role, $userId, 't'), []);
     }
 
-    /** Committee work belongs to a staff record; it reaches the account with the same email. */
-    public function committeeWork(int $userId): array
-    {
-        return $this->rows("SELECT 'recommendation' kind, r.recommendation_text title, r.target_date due, c.committee_name
-                FROM committee_recommendations r JOIN program_staff s ON s.id = r.responsible_staff_id JOIN users u ON u.email = s.email LEFT JOIN committees c ON c.id = r.committee_id
-                WHERE u.id = :user1 AND r.linked_task_id IS NULL AND r.status NOT IN ('Completed', 'Closed', 'Cancelled')
-            UNION ALL SELECT 'committee_task', t.task_title, t.due_date, c.committee_name
-                FROM committee_tasks t JOIN program_staff s ON s.id = t.assigned_to_staff_id JOIN users u ON u.email = s.email LEFT JOIN committees c ON c.id = t.committee_id
-                WHERE u.id = :user2 AND t.linked_task_id IS NULL AND t.status NOT IN ('Completed', 'Closed', 'Cancelled')", [':user1' => $userId, ':user2' => $userId]);
-    }
-
     /** Who prepared or submitted each version still in progress: they may not review it. */
     public function versionAuthors(): array
     {

@@ -55,3 +55,8 @@
 .year-step{display:inline-grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr) 7rem 9rem;gap:.8rem;align-items:center;width:calc(100% - 1.5rem);vertical-align:middle}.year-step .badge{justify-self:start}
 @media(max-width:700px){.year-step{grid-template-columns:1fr 1fr;gap:.2rem .8rem}}
 .visit-standard{margin-block-end:.8rem}.visit-standard>summary{cursor:pointer}.visit-standard>summary span{color:#55606b}.visit-standard[open]>summary{margin-block-end:.8rem}.visit-proof{margin:0;padding-inline-start:1.1rem;overflow-wrap:anywhere}
+
+/* Committees */
+.documents [hidden]{display:none}.doc-section summary,.doc-columns aside summary{cursor:pointer;font-weight:600}.doc-section details{margin-block:.8rem}
+.committee-duty{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}.committee-item{border:1px solid #d7dce1;border-radius:10px;padding:.2rem 1rem 1rem;margin-block:1rem;scroll-margin-block-start:1rem;overflow-wrap:anywhere}.committee-item:target{border-color:#1769d2}.committee-item h3{font-size:1.05rem}.committee-item .btn[aria-pressed=true]{outline:3px solid #1769d2;outline-offset:2px}
+@media(max-width:700px){.committee-duty{grid-template-columns:1fr}}

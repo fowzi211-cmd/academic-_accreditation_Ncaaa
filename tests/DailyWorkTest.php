@@ -49,7 +49,7 @@ final class DailyWorkTest extends TestCase
         self::assertGreaterThan(8, count(array_unique($kinds[1])));
         foreach (['ar', 'en'] as $language) {
             $tr = new Translator($language);
-            foreach ([...$kinds[1], 'recommendation', 'committee_task'] as $kind) self::assertNotSame("todo_$kind", $tr->get("todo_$kind"));
+            foreach ([...$kinds[1], 'recommendation'] as $kind) self::assertNotSame("todo_$kind", $tr->get("todo_$kind"));
             foreach (DailyWork::SECTIONS as $section) self::assertNotSame("daily_$section", $tr->get("daily_$section"));
         }
         self::assertFalse(PermissionMatrix::allows('Faculty', 'daily_work', 'team'));
