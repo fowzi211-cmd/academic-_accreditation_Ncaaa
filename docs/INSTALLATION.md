@@ -16,6 +16,19 @@ Needed on the server: PHP 8.2 or newer with PDO MySQL, `mbstring`, `zip` and `fi
 
 Later updates: back up, replace the code, then run `php database/migrate.php`.
 
+## A copy for demonstrations
+
+To show the platform with content, make a separate installation with steps 1 to 3, skip `/setup`, and run
+
+```
+php scripts/demo_data.php
+```
+
+It fills the copy with an invented Arabic university: one program with its study plan and course specifications, a closed and a current academic year, indicators, course reports, committees with signed minutes and an open vote, policies approved in a meeting, proof in every state of review, activities, improvement actions and tasks. Dates follow the day it runs. It prints one account for each role and a random password that is shown once and not stored.
+
+- It refuses to run where any account exists, so it cannot touch an installation in use. There is no command that removes the data: delete the demonstration installation and make a new one.
+- Everything is invented. Never enter real data in the copy, and never turn it into the university's own installation.
+
 ## For developers
 
 `database/baseline/structure.php` holds the tables of an empty installation and names the migrations it already contains. Newer migrations run on top of it, so a schema change needs only a migration, as before.
