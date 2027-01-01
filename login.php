@@ -59,104 +59,56 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         }
     }
 }
-?>
 
+$institution = [];
+$hasPortal = false;
+try {
+    $institution = $conn->query("SELECT institution_name, college_name FROM system_settings ORDER BY id LIMIT 1")->fetch(PDO::FETCH_ASSOC) ?: [];
+    $hasPortal = (new \QualitySystem\Services\PortalService($conn))->listed() !== [];
+} catch (PDOException $failure) {
+    // The names are decoration: signing in must work without them.
+    error_log("Entry page details are unavailable: " . $failure->getMessage());
+}
+$e = static fn(mixed $value): string => htmlspecialchars((string)$value, ENT_QUOTES, "UTF-8");
+$other = $tr->language === "ar" ? "en" : "ar";
+?>
 <!DOCTYPE html>
 <html lang="<?= $tr->language ?>" dir="<?= $tr->direction() ?>">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <title><?= $t("login_title") ?></title>
-    <link rel="stylesheet" href="assets/style.css">
-
-    <style>
-        .login-wrapper {
-            min-height: 80vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .login-box {
-            background: white;
-            padding: 28px;
-            width: 420px;
-            max-width: 100%;
-            border: 1px solid #ddd;
-            border-radius: 12px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
-        }
-
-        .login-title {
-            text-align: center;
-            margin-top: 0;
-            margin-bottom: 8px;
-        }
-
-        .login-subtitle {
-            text-align: center;
-            color: #666;
-            margin-bottom: 22px;
-            font-size: 14px;
-        }
-
-        .login-box .btn {
-            width: 100%;
-            margin-top: 18px;
-            padding: 10px 14px;
-            font-size: 14px;
-        }
-
-        .login-footer {
-            margin-top: 18px;
-            text-align: center;
-            color: #777;
-            font-size: 12px;
-        }
-    </style>
+    <link rel="stylesheet" href="/assets/entry.css?v=1">
 </head>
+<body class="entry entry--login">
 
-<body>
+<section class="entry__side" aria-label="<?= $t("login_brand") ?>">
+    <p class="entry__brand"><?= $t("login_brand") ?></p>
+    <?php if (($institution["institution_name"] ?? "") !== ""): ?><p class="entry__name"><?= $e($institution["institution_name"]) ?></p><?php endif; ?>
+    <?php if (($institution["college_name"] ?? "") !== ""): ?><p><?= $e($institution["college_name"]) ?></p><?php endif; ?>
+    <ul class="entry__points"><li><?= $t("login_point_daily") ?></li><li><?= $t("login_point_gaps") ?></li><li><?= $t("login_point_evidence") ?></li></ul>
+</section>
 
-<div class="login-wrapper">
+<main class="entry__form">
+    <h1><?= $t("login_title") ?></h1>
+    <p class="entry__lead"><?= $t("login_intro") ?></p>
+    <?php if ($error !== ""): ?><p class="entry__error" role="alert"><?= $e($error) ?></p><?php endif; ?>
+    <?php if (isset($_GET["ready"])): ?><p class="entry__done" role="status"><?= $t("login_ready") ?></p><?php endif; ?>
 
-    <div class="login-box">
-        <h1 class="login-title"><?= $t("login_title") ?></h1>
+    <form method="POST" action="/login.php">
+        <?php echo csrfField(); ?>
+        <label for="email"><?= $t("login_email") ?></label>
+        <input type="email" id="email" name="email" dir="ltr" autocomplete="username" required autofocus>
+        <label for="password"><?= $t("login_password") ?></label>
+        <input type="password" id="password" name="password" autocomplete="current-password" required>
+        <button type="submit" class="entry__button"><?= $t("login_button") ?></button>
+    </form>
 
-        <div class="login-subtitle">
-            <?= $t("login_intro") ?>
-        </div>
-
-        <?php if ($error !== ""): ?>
-            <div class="alert-error">
-                <?php echo htmlspecialchars($error); ?>
-            </div>
-        <?php endif; ?>
-
-        <?php if (isset($_GET["ready"])): ?>
-            <p class="alert-success" role="status"><?= $t("login_ready") ?></p>
-        <?php endif; ?>
-
-        <form method="POST" action="login.php">
-            <?php echo csrfField(); ?>
-
-            <label for="email"><?= $t("login_email") ?></label>
-            <input type="email" id="email" name="email" dir="ltr" autocomplete="username" required autofocus>
-
-            <label for="password"><?= $t("login_password") ?></label>
-            <input type="password" id="password" name="password" autocomplete="current-password" required>
-
-            <button type="submit" class="btn"><?= $t("login_button") ?></button>
-
-        </form>
-
-        <div class="login-footer">
-            <?php $other = $tr->language === "ar" ? "en" : "ar"; ?>
-            <a href="/login.php?lang=<?= $other ?>" lang="<?= $other ?>"><?= $other === "ar" ? "العربية" : "English" ?></a>
-        </div>
+    <div class="entry__foot">
+        <?php if ($hasPortal): ?><a href="/portal"><?= $t("login_other_university") ?></a><?php endif; ?>
+        <a href="/login.php?lang=<?= $other ?>" lang="<?= $other ?>"><?= $other === "ar" ? "العربية" : "English" ?></a>
     </div>
-
-</div>
+</main>
 
 </body>
 </html>
