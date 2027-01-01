@@ -32,11 +32,17 @@ final class DailyWorkService
     }
 
     /** @return array{sections:array<string,list<array>>, later:int, urgent:int} */
-    public function mine(?string $today = null): array
+    public function mine(): array
     {
-        $work = DailyWork::arrange([...$this->requirementItems(), ...$this->taskItems(), ...$this->documentItems(), ...$this->manualItems(), ...$this->activityItems(), ...$this->improvementItems(), ...$this->committees()->waiting()], $today ?? date('Y-m-d'));
+        $work = $this->collect();
         $_SESSION['daily_work'] = ['user' => $this->userId, 'at' => time(), 'urgent' => $work['urgent']];
         return $work;
+    }
+
+    /** The same work without touching the session, for messages sent while nobody is signed in. */
+    public function collect(?string $today = null): array
+    {
+        return DailyWork::arrange([...$this->requirementItems(), ...$this->taskItems(), ...$this->documentItems(), ...$this->manualItems(), ...$this->activityItems(), ...$this->improvementItems(), ...$this->committees()->waiting()], $today ?? date('Y-m-d'));
     }
 
     /** Number for the menu, kept briefly so that opening pages stays fast. */
@@ -56,7 +62,7 @@ final class DailyWorkService
         $today ??= date('Y-m-d');
         $people = $unassigned = $unready = [];
         $add = static function (int $id, ?string $name, ?string $section, bool $awaiting) use (&$people): void {
-            $people[$id] ??= ['name' => (string)$name, 'late' => 0, 'soon' => 0, 'awaiting' => 0];
+            $people[$id] ??= ['id' => $id, 'name' => (string)$name, 'late' => 0, 'soon' => 0, 'awaiting' => 0];
             if ($awaiting) $people[$id]['awaiting']++;
             elseif ($section === 'late') $people[$id]['late']++;
             elseif ($section !== null) $people[$id]['soon']++;

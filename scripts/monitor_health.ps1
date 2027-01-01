@@ -9,4 +9,6 @@ $drive=Get-PSDrive -Name C;$result.free_gigabytes=[math]::Round($drive.Free/1GB,
 $php='C:\xampp\php\php.exe';$probe=&$php C:\quality_system\scripts\health_probe.php 2>$null|ConvertFrom-Json;$result.database=$probe.database;$result.failed_logins_15m=$probe.failed_logins_15m;if($probe.failed_logins_15m -ge $FailedLoginThreshold){$issues.Add('Failed-login spike detected')}
 $status=[int](&curl.exe -s -o NUL -w '%{http_code}' https://localhost/login.php);$result.https_status=$status;if($status -ne 200){$issues.Add("HTTPS login check returned $status")}
 $result.healthy=$issues.Count-eq0;$result.issues=$issues;$line=$result|ConvertTo-Json -Compress;Add-Content -LiteralPath C:\quality_system_storage\logs\health-monitor.jsonl -Value $line
+# The same five-minute task sends the e-mail alerts. Their result is on the e-mail settings page, not a health issue.
+try{&$php C:\quality_system\scripts\send_mail_alerts.php 2>$null|Out-Null}catch{}
 if($issues.Count){throw($issues-join'; ')};Write-Output $line

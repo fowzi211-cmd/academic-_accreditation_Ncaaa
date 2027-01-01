@@ -32,6 +32,22 @@ Moyasar is connected; the other providers can be stored but not used yet. To sta
 
 Payers enter their card on Moyasar's page, never on the platform. A request is marked as paid only after the platform asks Moyasar about it. If the copy opens from the internet, enter its address in the settings: the payer then returns to it and Moyasar reports payments to `/pay/.../notice`. Without an address, use "Update state" in the list. The server needs outgoing access to `https://api.moyasar.com` and the PHP extension `curl`. Refunds are made in the Moyasar account, and a payment request does not replace a tax invoice.
 
+## E-mail alerts
+
+The platform can write to each member about the work waiting for them: what is late, due within seven days or waiting for their decision. Planners also see how much work of their members is late and how much has no responsible person. Nobody without such work gets a message.
+
+1. Get an address for sending, the server name, port and encryption from the IT department. The server must accept a user name and password, or be an internal server that needs none. Services that only accept sign-in through a browser (OAuth) are not supported; some others need an app password.
+2. Enter them under Administration > E-mail settings, save, and send a test message to your own address.
+3. Choose the days and the hour, and turn the alerts on.
+
+Members choose every sending day, once a week or never, and their language, under E-mail alerts in their account menu.
+
+- The scheduled task of step 6 sends the messages: every five minutes it runs `scripts/monitor_health.ps1`, which calls `scripts/send_mail_alerts.php`. Elsewhere, run that script every few minutes. The settings page warns when it has not run.
+- Each person gets at most one message a day. When the server cannot be reached, the platform tries again every half hour on the same day. A single refused message is tried three times.
+- Messages leave the platform with titles of work and dates, so use the institution's own mail server.
+- The mail password is encrypted like the payment keys and is never sent without encryption. The certificate of the server must be valid for its name.
+- Lines about sent messages are removed after 180 days.
+
 ## A copy for demonstrations
 
 To show the platform with content, make a separate installation with steps 1 to 3, skip `/setup`, and run
